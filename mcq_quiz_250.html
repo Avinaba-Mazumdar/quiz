@@ -499,11 +499,18 @@
                 <div class="stats">
                     <div class="stat-card">
                         <div class="label">Total Questions</div>
-                        <div class="value">300</div>
+                        <div class="value" id="totalQuestionsCount">300</div>
                     </div>
                     <div class="stat-card">
                         <div class="label">With Explanations</div>
                         <div class="value">✓ Yes</div>
+                    </div>
+                </div>
+                <div class="size-picker" style="margin-bottom: 1.25rem">
+                    <div class="size-label">Select Topic</div>
+                    <div class="size-options">
+                        <button id="topicJsBtn" class="size-btn active" onclick="selectTopic('js')">JS &amp; DevTools</button>
+                        <button id="topicReactBtn" class="size-btn" onclick="selectTopic('react')">React JS</button>
                     </div>
                 </div>
                 <div class="size-picker">
@@ -2829,6 +2836,1637 @@
                 },
             ];
 
+            const REACT_QUESTION_POOL = [
+                // JSX & Virtual DOM (1-15)
+                {
+                    q: "What is the primary role of the React Virtual DOM?",
+                    opts: [
+                        "To bypass the browser's DOM entirely and render directly to a canvas",
+                        "To maintain a lightweight, in-memory representation of the real DOM and compute minimal updates via diffing",
+                        "To automatically convert CSS rules into style objects for inline insertion",
+                        "To cache HTTP network requests made during the component mounting phase",
+                    ],
+                    correct: 1,
+                    exp: "The Virtual DOM is an in-memory representation of the real DOM. React uses it to compute diffs (using its reconciliation algorithm) and update only the changed elements in the real DOM, optimizing rendering performance.",
+                },
+                {
+                    q: 'In React, how does Babel compile JSX element `<h1 className="title">Hello</h1>` under the hood in modern React (React 17+)?',
+                    opts: [
+                        "It converts it to `React.createElement('h1', { className: 'title' }, 'Hello')`",
+                        "It compiles it directly to standard HTML strings used with `innerHTML`",
+                        "It converts it to a call to the new JSX runtime, like `_jsx('h1', { className: 'title', children: 'Hello' })`",
+                        "It generates a Web Component class template definition",
+                    ],
+                    correct: 2,
+                    exp: "Since React 17, React introduced a new JSX transform that automatically imports functions from the JSX runtime package (like `react/jsx-runtime`) and calls `_jsx('h1', ...)` instead of requiring `React.createElement`.",
+                },
+                {
+                    q: "Which of the following statements about JSX is TRUE?",
+                    opts: [
+                        "JSX is a valid standard extension of ECMAScript supported directly by all modern browsers",
+                        "JSX elements represent actual DOM nodes created directly in the browser's memory",
+                        "JSX is syntactically a combination of HTML and Javascript, requiring compilation to plain Javascript before execution",
+                        "JSX does not support self-closing tags for custom React components",
+                    ],
+                    correct: 2,
+                    exp: "JSX is a syntax extension for Javascript that must be transpiled (usually by Babel or ESBuild) into standard JS function calls before browsers can run it. It is not supported natively by browsers.",
+                },
+                {
+                    q: "Why must custom React components begin with a capital letter in JSX?",
+                    opts: [
+                        "Javascript syntax rules forbid variable names from starting with lowercase letters",
+                        "It is a strict compiler rule: lowercase tags are compiled as built-in HTML/SVG elements (strings), while uppercase tags are compiled as user-defined component references",
+                        "It determines whether the component is loaded synchronously or asynchronously",
+                        "It is only a style recommendation and has no effect on compilation",
+                    ],
+                    correct: 1,
+                    exp: "Babel uses capitalization to distinguish standard HTML tags from custom components. `<div />` compiles to `_jsx('div', ...)` (string), whereas `<Div />` compiles to `_jsx(Div, ...)` (variable reference).",
+                },
+                {
+                    q: "How does React's reconciliation algorithm handle diffing when a parent element changes its type (e.g. from `<div>` to `<section>`)?",
+                    opts: [
+                        "React will keep the DOM node and update only the attributes",
+                        "React will tear down the entire old tree, destroy all child components and their states, and mount the new tree from scratch",
+                        "React will perform a deep comparison of child attributes and apply updates without losing state",
+                        "React throws a runtime exception warning about mismatched container tags",
+                    ],
+                    correct: 1,
+                    exp: "When React encounters two elements of different types in the same position during reconciliation, it tears down the old tree, unmounting child components (which destroys their internal state) and mounts the new tree.",
+                },
+                {
+                    q: "What is the consequence of omitting the `key` prop when rendering a dynamic list of components in React?",
+                    opts: [
+                        "The list will fail to render, and React will throw a fatal error",
+                        "React will render the items but issue a console warning, and inefficiently re-render or mismatch states of list elements during updates",
+                        "Inline styles and events attached to list elements will be ignored",
+                        "The components will be rendered in reverse order automatically",
+                    ],
+                    correct: 1,
+                    exp: "Keys help React identify which items have changed, been added, or been removed. Without unique keys, React prints a warning and falls back to using indices, which can cause rendering inefficiencies and state bugs if the list is re-sorted, filtered, or mutated.",
+                },
+                {
+                    q: "Why is using the array index as a `key` prop in dynamic lists generally discouraged when the list can change?",
+                    opts: [
+                        "It causes syntax errors during JSX compilation",
+                        "If the list is re-sorted or filtered, React's diffing algorithm matches items by index, causing state mix-ups and UI inconsistencies",
+                        "Array indices are converted to string hashes which slows down performance significantly",
+                        "React requires keys to be non-numeric values",
+                    ],
+                    correct: 1,
+                    exp: "If the list items are re-ordered, filtered, or deleted, using the index as a key means React matches DOM nodes by index. Since indices change for items when the array changes, state associated with a component at a particular index may get mapped to a different item, causing bugs.",
+                },
+                {
+                    q: "What is the primary difference between a React element and a React component?",
+                    opts: [
+                        "A React element is a plain, immutable object describing a DOM node or component; a React component is a function or class that returns elements",
+                        "A React component is stored in the browser cache, whereas a React element resides in the call stack",
+                        "A React element manages state, whereas a React component only accepts props",
+                        "There is no difference; they are exact aliases for the same JS prototype",
+                    ],
+                    correct: 0,
+                    exp: "An element is a plain JavaScript object that describes what you want to see on screen (type, props, children). A component is a template (function or class) that takes props and returns an element tree.",
+                },
+                {
+                    q: "What is the purpose of the `React.Fragment` syntax (or `<>...</>`)?",
+                    opts: [
+                        "It applies default styling rules to group inline elements together",
+                        "It lets you group a list of children without adding an extra wrapper node to the DOM",
+                        "It forces synchronous execution of all child hooks",
+                        "It caches the children in memory to prevent all subsequent re-renders",
+                    ],
+                    correct: 1,
+                    exp: "Fragments allow you to group multiple child elements together without introducing unnecessary wrapper elements (like `div`s) into the actual DOM tree, keeping the HTML cleaner and avoiding layout issues.",
+                },
+                {
+                    q: "Which of the following is true regarding attributes in JSX?",
+                    opts: [
+                        "They must be formatted in standard spinal-case (e.g., `onclick`, `class`)",
+                        "They are written in camelCase (e.g., `onClick`, `className`) to match DOM property names",
+                        "They are automatically validated using the browser's native XML schema resolver",
+                        "They can only accept raw string values, never expressions or variables",
+                    ],
+                    correct: 1,
+                    exp: "React uses camelCase property names instead of standard HTML lowercase attributes because JSX compiles into JavaScript objects, and property access in JS is case-sensitive. Thus, `class` becomes `className`, and `onclick` becomes `onClick`.",
+                },
+                {
+                    q: "How does React escape values rendered inside JSX to prevent Cross-Site Scripting (XSS) attacks?",
+                    opts: [
+                        "It strips all HTML tags using browser-level regex before injecting strings into DOM elements",
+                        "It converts any embedded expression to a string and automatically sanitizes/escapes it before rendering, unless explicitly bypassed via `dangerouslySetInnerHTML`",
+                        "It runs a background web worker that validates scripts with a secure content policy",
+                        "JSX elements are encrypted with a session key at runtime",
+                    ],
+                    correct: 1,
+                    exp: "By default, React escapes any values embedded in JSX before rendering them. This ensures that you cannot inject arbitrary code. If you intentionally need to render raw HTML, you must use the `dangerouslySetInnerHTML` property.",
+                },
+                {
+                    q: "What is the standard way to insert raw HTML into a React element?",
+                    opts: [
+                        "Use the `innerHTML` prop on the component directly",
+                        "Pass the HTML string to the component's children directly",
+                        "Use the `dangerouslySetInnerHTML` attribute with an object containing a `__html` key",
+                        "Wrap the HTML in a `<raw-html>` tag",
+                    ],
+                    correct: 2,
+                    exp: "React uses the `dangerouslySetInnerHTML` attribute with the syntax `dangerouslySetInnerHTML={{ __html: rawHtmlString }}` as a warning to developers that bypasses React's XSS sanitization.",
+                },
+                {
+                    q: "What happens when you render `null`, `undefined`, `true`, or `false` as children inside a JSX expression?",
+                    opts: [
+                        "React throws a runtime TypeError: 'Invalid Child'",
+                        "They are rendered as empty text nodes and do not print anything to the screen",
+                        "They are printed as string literals ('null', 'undefined', etc.)",
+                        "They cancel the rendering of the entire parent component",
+                    ],
+                    correct: 1,
+                    exp: "Booleans, `null`, and `undefined` are valid children but they simply do not render. If you want to print them, you must convert them to strings first (e.g., `String(value)` or `value.toString()`).",
+                },
+                {
+                    q: "Which package is responsible for actually modifying the browser's DOM elements based on React's state changes?",
+                    opts: ["react", "react-dom", "react-scripts", "react-reconciler"],
+                    correct: 1,
+                    exp: "The `react` package contains the core APIs for defining components and hooks. The `react-dom` package provides the DOM-specific methods (like `createRoot`, `hydrateRoot`) to mount and update the actual browser DOM.",
+                },
+                {
+                    q: "What does the term 'Lifting State Up' mean in React architecture?",
+                    opts: [
+                        "Moving local state from a child component to its closest common ancestor to share state between siblings",
+                        "Uploading component state to a database or local storage for persistent access",
+                        "Replacing all functional state hooks with global Redux store dispatchers",
+                        "Passing state parameters upward via custom React context references without updating parents",
+                    ],
+                    correct: 0,
+                    exp: "Lifting state up is a pattern where state is moved from individual child components up to their closest common ancestor, so that the shared state can be passed back down to child components via props, keeping them in sync.",
+                },
+
+                // Component State & Props (16-30)
+                {
+                    q: "In React, props are __________ while state is __________.",
+                    opts: ["mutable; immutable", "immutable; mutable", "synchronous; asynchronous", "asynchronous; synchronous"],
+                    correct: 1,
+                    exp: "Props are read-only (immutable) parameters passed down from a parent component. State represents the component's internal data that can change over time (mutable, via its state-updater function).",
+                },
+                {
+                    q: "What happens when you modify a prop inside a child component directly (e.g., `props.user = 'Bob'`)?",
+                    opts: [
+                        "The change is instantly reflected in the parent component",
+                        "React throws an error or, in strict mode / read-only property descriptors, fails silently or crashes, because props are read-only",
+                        "React triggers a re-render of only the child component",
+                        "The prop is stored in local storage automatically",
+                    ],
+                    correct: 1,
+                    exp: "Props are read-only. Modifying them violates React's component contract. React properties are frozen or should be treated as immutable; mutating them directly leads to unpredictable behavior or errors.",
+                },
+                {
+                    q: "Scenario: You trigger a state update via `setCount(count + 1)` and immediately `console.log(count)` on the next line. What will be logged?",
+                    opts: [
+                        "The newly updated value of `count`",
+                        "The old value of `count` from the current render cycle",
+                        "An error stating that the state is not ready yet",
+                        "`undefined`",
+                    ],
+                    correct: 1,
+                    exp: "State updates in React are queued and processed asynchronously. The variable `count` is a constant in the current execution frame. The logged value will be the old value, and the new value will only be visible in the next render cycle.",
+                },
+                {
+                    q: "What is the purpose of passing a function to a state updater (e.g., `setCount(prev => prev + 1)`) instead of a value?",
+                    opts: [
+                        "It forces the update to be processed synchronously",
+                        "It ensures that you are updating based on the latest up-to-date state, avoiding closure stale state issues during batch updates",
+                        "It registers the state update with React's error boundary system",
+                        "It automatically memoizes the returned value of the state",
+                    ],
+                    correct: 1,
+                    exp: "When state changes depend on the previous state, using the functional updater ensures React passes the latest state to your function, even if multiple updates are queued in the same batch or inside a closure.",
+                },
+                {
+                    q: "How does React batch state updates in modern React (React 18+)?",
+                    opts: [
+                        "It only batches updates that happen inside React event handlers, and executes others instantly",
+                        "It batches all state updates within a microtask, including those inside promises, timeouts, and native event handlers (Automatic Batching)",
+                        "It does not batch state updates; they are always processed immediately",
+                        "It batches updates only if you wrap them in a `React.batch()` call",
+                    ],
+                    correct: 1,
+                    exp: "React 18 introduced Automatic Batching, which groups all state updates together regardless of where they originate (promises, setTimeout, native event listeners, or React event handlers) to minimize re-renders.",
+                },
+                {
+                    q: "If you update a state variable with the exact same value (using `Object.is` comparison), what does React do?",
+                    opts: [
+                        "It continues rendering all children but skips the parent component re-render",
+                        "It completely bails out of re-rendering the component and its children",
+                        "It throws an exception warning of redundant state triggers",
+                        "It forces a full page reload to synchronize the DOM state",
+                    ],
+                    correct: 1,
+                    exp: "React uses `Object.is` to compare state values. If the new value is identical to the current value, React bails out of re-rendering the component and its children without triggering any effects.",
+                },
+                {
+                    q: "What are 'controlled components' in React forms?",
+                    opts: [
+                        "Components that utilize external Redux libraries to manage forms",
+                        "Form inputs whose values are driven by React state, synced via event handlers (like `onChange`)",
+                        "Components that prevent the user from typing incorrect characters using validation regex",
+                        "Form components containing reference pointers (`useRef`) to query values directly from DOM properties",
+                    ],
+                    correct: 1,
+                    exp: "A controlled component is an input element whose value is bound to and controlled by React state. Changes are caught via listeners and state is updated, which flows back to set the input value.",
+                },
+                {
+                    q: "What is an 'uncontrolled component' in the context of React forms?",
+                    opts: [
+                        "An input that cannot be validated or disabled by the parent component",
+                        "An input element that maintains its own internal state in the DOM, whose value is fetched using a `ref` when needed",
+                        "A component that does not register any event listeners",
+                        "A form component that resets its values every 5 seconds",
+                    ],
+                    correct: 1,
+                    exp: "Uncontrolled components store their form data in the DOM instead of React state. You access their current values using a `ref` (e.g. `inputRef.current.value`) when submitting the form, rather than writing an event handler for every state change.",
+                },
+                {
+                    q: "Why is the `defaultChecked` attribute used in React instead of `checked` for uncontrolled checkboxes?",
+                    opts: [
+                        "Using `checked` on uncontrolled inputs makes them read-only and prevents state changes in the browser",
+                        "`defaultChecked` performs deep comparisons while `checked` performs shallow ones",
+                        "`defaultChecked` registers a native listener on the browser window",
+                        "There is no difference; they are interchangeable",
+                    ],
+                    correct: 0,
+                    exp: "If you use the `checked` attribute without an `onChange` handler, React locks the checkbox value to the specified prop value. For uncontrolled inputs, you should use `defaultChecked` to set the initial value and let the DOM handle user clicks.",
+                },
+                {
+                    q: "What is the recommended way to set default values for props in functional components in modern React?",
+                    opts: [
+                        "Using the `MyComponent.defaultProps` static object property",
+                        "Using standard JavaScript ES6 parameter default values in the destructuring of props",
+                        "Creating a configuration file inside the `.gemini` folder",
+                        "Declaring fallback values inside `useMemo` blocks",
+                    ],
+                    correct: 1,
+                    exp: "In modern React, default values for functional components are handled using ES6 default parameters directly in the function arguments, e.g. `function MyComponent({ name = 'Guest' }) {}`. The static `defaultProps` property is deprecated for function components.",
+                },
+                {
+                    q: "What happens to a component's state when it is unmounted from the DOM?",
+                    opts: [
+                        "The state is cached in the browser session storage automatically",
+                        "The state is completely destroyed and garbage collected",
+                        "The state is moved to the parent component's prototype chain",
+                        "The state is frozen in a pending status until it is mounted again",
+                    ],
+                    correct: 1,
+                    exp: "When a component is unmounted, its instances and associated state are destroyed. Mounting it again starts a completely fresh lifecycle with initial state values.",
+                },
+                {
+                    q: "How can you force a React component to completely reset its state and re-initialize?",
+                    opts: [
+                        "By changing its `key` prop",
+                        "By calling `forceUpdate()` on it from a custom effect hook",
+                        "By mutating `this.state` directly to an empty object",
+                        "By wrapping it in a React Portal",
+                    ],
+                    correct: 0,
+                    exp: "Providing a new `key` to a component forces React to treat it as a brand-new component instance. It tears down the old component (unmounting it and destroying its state) and mounts the new one from scratch.",
+                },
+                {
+                    q: "What is the difference between setting state in a Class component (`this.setState`) vs. a Functional component state hook (`useState` updater)?",
+                    opts: [
+                        "`this.setState` merges objects shallowly; the `useState` updater replaces the entire state value",
+                        "`this.setState` is synchronous; the `useState` updater is asynchronous",
+                        "`this.setState` performs a deep comparison of fields; the `useState` updater does not",
+                        "`useState` can only hold strings, whereas `this.setState` accepts objects",
+                    ],
+                    correct: 0,
+                    exp: "In class components, `this.setState` merges the object you pass into the current state object. In functional components, the state updater function returned by `useState` replaces the old state completely with the new value.",
+                },
+                {
+                    q: "Which prop check approach is built directly into React (though legacy/optional) to validate props types?",
+                    opts: ["TypeScript interfaces", "PropTypes", "Flow annotation schemas", "Zod schemas"],
+                    correct: 1,
+                    exp: "The `prop-types` package was historically built into React (and now lives as an independent package) to validate runtime prop types. In modern development, static type-checking (TypeScript) is widely preferred.",
+                },
+                {
+                    q: "If a parent component re-renders, what happens to its child components by default?",
+                    opts: [
+                        "Children only re-render if their props have changed",
+                        "All child components re-render recursively, regardless of whether their props changed",
+                        "React pauses child updates and schedules them inside a requestIdleCallback queue",
+                        "Children are unmounted and mounted again",
+                    ],
+                    correct: 1,
+                    exp: "By default, when a parent component re-renders, all of its children re-render, even if none of their props have changed. To prevent this, you can wrap child components in `React.memo` or use memoization.",
+                },
+
+                // Standard Hooks (31-50)
+                {
+                    q: "What are the rules of Hooks in React?",
+                    opts: [
+                        "Only call Hooks at the top level (not inside loops/conditions/nested functions); only call Hooks from React function components or custom Hooks",
+                        "Only call Hooks inside asynchronous event handlers; only call Hooks inside class render methods",
+                        "Hooks must be declared in separate files; Hooks must return an array of functions",
+                        "Hooks can only be triggered after the window `load` event fires",
+                    ],
+                    correct: 0,
+                    exp: "Hooks must only be called at the top level of React functions (before early returns) to guarantee React calls them in the exact same order on every render. They also cannot be called from regular JS helper functions.",
+                },
+                {
+                    q: "Why does React require Hooks to be called at the top level and in the same order on every render?",
+                    opts: [
+                        "To check for security signatures during compilation",
+                        "React relies on the order of hook calls to map state/effect hooks to internal arrays of data; conditional hooks disrupt this indices mapping",
+                        "To optimize CSS stylesheets rendering inside WebKit browsers",
+                        "To guarantee all Hook tasks run in separate CPU threads",
+                    ],
+                    correct: 1,
+                    exp: "React manages hook data using a linked list or array of state nodes per component instance. It moves an internal pointer forward on each Hook call. If a Hook is called conditionally, the sequence changes, and subsequent hook data maps to the wrong slots.",
+                },
+                {
+                    q: "What happens if you pass an empty dependency array `[]` to `useEffect`?",
+                    opts: [
+                        "The effect runs on every render cycle",
+                        "The effect runs only once after the component mounts, and its cleanup function runs when the component unmounts",
+                        "The effect is completely bypassed and never runs",
+                        "The effect is treated as a compiler error",
+                    ],
+                    correct: 1,
+                    exp: "An empty dependency array indicates that the effect does not depend on any props or state variables, so React runs it exactly once when the component first mounts, and fires the cleanup once when it unmounts.",
+                },
+                {
+                    q: "What happens if you omit the dependency array in a `useEffect` call entirely (e.g. `useEffect(() => {})`)?",
+                    opts: [
+                        "The effect runs once on mount and once on unmount",
+                        "The effect runs on every single render of the component",
+                        "The effect never runs",
+                        "React throws an error about missing dependencies",
+                    ],
+                    correct: 1,
+                    exp: "Without a dependency array, React runs the effect callback function after *every* single render of the component. This can easily lead to infinite loops if you update state inside the effect without guard conditions.",
+                },
+                {
+                    q: "When does the cleanup function returned by `useEffect` run?",
+                    opts: [
+                        "Right before the component re-renders (due to changes in dependencies) and when the component unmounts",
+                        "Exactly at the same time the main effect function executes",
+                        "Only when the browser window is closed or refreshed",
+                        "Every time the window size changes",
+                    ],
+                    correct: 0,
+                    exp: "React executes the cleanup function returned by the previous render's effect before running the new effect on the next render (with updated dependencies), as well as when the component is unmounted.",
+                },
+                {
+                    q: "Scenario: Inside a component, you define an effect with `useEffect(() => { const timer = setInterval(tick, 1000); })` without a cleanup function. What is the result?",
+                    opts: [
+                        "React cleans up the interval automatically when the component unmounts",
+                        "The interval continues running in the background after unmounting, causing memory leaks and state updates on unmounted components",
+                        "The browser terminates the script process to prevent memory leaks",
+                        "The interval runs only when the component is active in the viewport",
+                    ],
+                    correct: 1,
+                    exp: "React does not automatically clean up native browser timers or event listeners. You must return a cleanup function (`return () => clearInterval(timer);`) to clear it, otherwise the timer runs indefinitely, causing leaks.",
+                },
+                {
+                    q: "What is the primary purpose of the `useContext` hook?",
+                    opts: [
+                        "To connect a component to a remote WebSocket server",
+                        "To consume value context from a React Context provider without nesting consumer elements",
+                        "To validate prop types dynamically at runtime",
+                        "To optimize rendering of list elements by keeping their heights uniform",
+                    ],
+                    correct: 1,
+                    exp: "`useContext` provides functional components with a way to access context values from the nearest matching `<Context.Provider>` up the tree, eliminating the need to wrap children in `<Context.Consumer>` render props.",
+                },
+                {
+                    q: "If you update a value in a React Context Provider, which child components will re-render?",
+                    opts: [
+                        "Only the direct children of the Context Provider",
+                        "All components that call `useContext` for that specific context, regardless of whether their ancestors are memoized",
+                        "Only components whose parents do not use `React.memo`",
+                        "Every single component in the entire React application",
+                    ],
+                    correct: 1,
+                    exp: "When a Context Provider's value changes, all descendant components that consume the context (via `useContext` or `<Context.Consumer>`) will re-render. Ancestors utilizing `React.memo` or `shouldComponentUpdate` will not block this context consumer update.",
+                },
+                {
+                    q: "What is the purpose of passing an initial state function (lazy initialization) to `useState` (e.g., `useState(() => getHeavyInitialValue())`)?",
+                    opts: [
+                        "To compute the state asynchronously in a parallel thread",
+                        "To run the initialization function only once on mount, rather than executing it on every single render",
+                        "To ensure the state is stored in IndexedDB automatically",
+                        "To prevent components from rendering before data is available",
+                    ],
+                    correct: 1,
+                    exp: "If you pass an expression directly to `useState` (like `useState(getHeavyValue())`), it is computed on every render, even though React only uses the result on the initial mount. Passing a function tells React to execute the function only once on the first render.",
+                },
+                {
+                    q: "What is a major limitation of standard React state when used within event listeners or timeouts defined in the mounting effect?",
+                    opts: [
+                        "State updates do not work inside async callbacks",
+                        "The handler becomes a 'stale closure' and will always read the initial state value instead of the latest values if dependencies aren't updated",
+                        "React will block clicks if state variables are referenced",
+                        "You cannot access state unless you convert it to an integer first",
+                    ],
+                    correct: 1,
+                    exp: "If a listener or callback is registered in `useEffect` with an empty dependency array `[]`, it closes over the state values from the initial render. When the callback fires later, it references those stale values rather than subsequent updates.",
+                },
+                {
+                    q: "Which Hook should you use to share state logic (not the state itself) across multiple functional components?",
+                    opts: ["useShareState", "A custom Hook", "useContext", "useReducer"],
+                    correct: 1,
+                    exp: "Custom Hooks allow you to extract component logic into reusable functions. They share stateful *logic* (such as fetching data or tracking connection status), but each call to a custom Hook creates its own completely isolated state.",
+                },
+                {
+                    q: "Can you call a custom Hook from a standard JavaScript helper function?",
+                    opts: [
+                        "Yes, as long as the helper is imported in a component",
+                        "No, custom Hooks must obey the Rules of Hooks and can only be called from React function components or other Hooks",
+                        "Yes, but you must pass the `react` object as the first parameter",
+                        "Only if the helper function returns an object",
+                    ],
+                    correct: 1,
+                    exp: "Custom hooks are still subject to the Rules of Hooks. They cannot be called in regular JavaScript utility functions; they must be called from functional components or other hooks to preserve React's hook-tracking mechanism.",
+                },
+                {
+                    q: "How does React distinguish between custom Hooks and ordinary JavaScript helper functions?",
+                    opts: [
+                        "React checks if the function name begins with the prefix `use` (enforced by ESLint rule checks)",
+                        "React requires hooks to be registered in a `hooks.json` file",
+                        "React checks if the function is declared inside a `src/hooks/` directory",
+                        "React compiles custom hooks into a separate binary file at build time",
+                    ],
+                    correct: 0,
+                    exp: "React relies on the convention that custom Hooks start with the prefix `use`. This allows static analysis tools (like ESLint rules for Hooks) to check for violations of hook rules (like calls inside loops or conditions).",
+                },
+                {
+                    q: "What happens if you trigger a state update inside the body of a functional component render function directly (not inside an effect or event handler)?",
+                    opts: [
+                        "React executes the state update and returns immediately",
+                        "React will trigger an infinite loop of re-renders and crash with a 'Too many re-renders' error",
+                        "The state update is ignored by React's rendering pipeline",
+                        "The value is stored but only updated on next mount",
+                    ],
+                    correct: 1,
+                    exp: "Updating state triggers a re-render. If you do this directly in the render function body, rendering will trigger state changes, which triggers rendering again, causing an infinite loop. (Note: React allows state updates during render *only* for specific patterns like setting state based on props changes to mimic `getDerivedStateFromProps`, but it must be guarded behind a condition to prevent loops).",
+                },
+                {
+                    q: "What is the difference between `useEffect` and `useLayoutEffect`?",
+                    opts: [
+                        "`useEffect` runs synchronously; `useLayoutEffect` runs asynchronously",
+                        "`useEffect` runs asynchronously after the browser paints the screen; `useLayoutEffect` runs synchronously after DOM mutations but before the browser paints",
+                        "`useLayoutEffect` cannot access state or props",
+                        "`useEffect` only runs on server-side rendering; `useLayoutEffect` only runs on the client",
+                    ],
+                    correct: 1,
+                    exp: "`useEffect` is non-blocking (asynchronous) and fires after the browser paints to keep the app responsive. `useLayoutEffect` is blocking (synchronous) and fires before the paint. It is used to measure layouts or prevent UI flickers when modifying the DOM.",
+                },
+                {
+                    q: "Why should you use `useLayoutEffect` instead of `useEffect` when measuring the size or position of a DOM element before rendering?",
+                    opts: [
+                        "Because `useEffect` returns values that are always zero for DOM positions",
+                        "Because `useLayoutEffect` runs synchronously before the paint, avoiding visual flickering where the element moves or sizes itself after rendering",
+                        "Because `useLayoutEffect` is the only hook that has access to `document` and `window` variables",
+                        "There is no performance difference; it is purely syntactical preference",
+                    ],
+                    correct: 1,
+                    exp: "If you use `useEffect`, the browser will paint the initial layout, then the effect runs, modifies the DOM, and paints again, creating a visible flash or jitter. `useLayoutEffect` blocks the paint until modifications are complete.",
+                },
+                {
+                    q: "If you return a value inside the `useEffect` callback that is NOT a function (for example, a string or a boolean), what does React do?",
+                    opts: [
+                        "It converts the returned value into an event listener callback",
+                        "It displays a warning or throws an error, because the return value of an effect must be a cleanup function or undefined",
+                        "It registers the value as the default state for the parent element",
+                        "It stops rendering all sibling components",
+                    ],
+                    correct: 1,
+                    exp: "React expects the return value of `useEffect` to either be a function (to run as cleanup) or `undefined`. Returning any other type (such as a string or a promise) will prompt React to issue a console warning or throw an error.",
+                },
+                {
+                    q: "Scenario: You have `useEffect(() => { ... }, [user.id])`. If `user` is an object recreation on every render but `user.id` remains the same, how many times will the effect run?",
+                    opts: [
+                        "On every single render, because `user` is a new object reference",
+                        "Only when `user.id` actually changes value",
+                        "Only once on initial component load",
+                        "It will result in a runtime stack overflow error",
+                    ],
+                    correct: 1,
+                    exp: "React checks dependencies by comparing individual items in the dependency array. Since you provided `user.id` (a primitive value like a string or number) rather than the whole `user` object, React compares the primitives. Since the ID is identical, the effect will not rerun.",
+                },
+                {
+                    q: "Which hook can be used to generate a unique ID for accessibility attributes, ensuring consistency across SSR and client hydration?",
+                    opts: ["useRandomId", "useId", "useContextId", "useHTMLId"],
+                    correct: 1,
+                    exp: "The `useId` hook generates stable, unique IDs that are guaranteed to match on both the server and client rendering pipelines, preventing hydration mismatches for ARIA properties.",
+                },
+                {
+                    q: "In React 18, which hook is used to query the deferred, low-priority version of a state value that lags behind updates to prevent UI lags?",
+                    opts: ["useTransition", "useDeferredValue", "useLowPriority", "useIdleState"],
+                    correct: 1,
+                    exp: "`useDeferredValue` takes a value and returns a deferred version of that value. The deferred value will lag behind the fast-updating main value, allowing expensive re-renders dependent on it to be postponed until higher-priority updates (like typing in an input) are completed.",
+                },
+
+                // Advanced Hooks (51-70)
+                {
+                    q: "When is it recommended to use `useReducer` instead of `useState`?",
+                    opts: [
+                        "When state is a simple boolean or a string",
+                        "When the state logic is complex, involves multiple sub-values, or the next state depends on the previous state and multiple action types",
+                        "When you need to make asynchronous API calls inside the state update",
+                        "When you want to cache values in local storage automatically",
+                    ],
+                    correct: 1,
+                    exp: "`useReducer` is preferred for complex state objects with multiple transitions, as it centralizes state updates in a reducer function. It also simplifies testing and makes prop drilling of dispatch functions cleaner than passing down multiple callbacks.",
+                },
+                {
+                    q: "What is the signature of a reducer function in `useReducer`?",
+                    opts: [
+                        "`(state, action) => newState`",
+                        "`(action, dispatch) => void`",
+                        "`(prevState, nextProps) => state`",
+                        "`(state, callback) => promise`",
+                    ],
+                    correct: 0,
+                    exp: "A reducer function receives the current state and an action object, and returns a new state object. It must be a pure function without side effects.",
+                },
+                {
+                    q: "What is the main purpose of the `useRef` hook in React?",
+                    opts: [
+                        "To memoize computed values between render operations",
+                        "To store a mutable value that persists across renders *without* triggering a re-render when mutated",
+                        "To trigger a synchronous re-render when its value changes",
+                        "To coordinate global state between components",
+                    ],
+                    correct: 1,
+                    exp: "`useRef` returns a mutable object with a `.current` property. The reference persists across all renders. Modifying the `.current` property directly does *not* cause a component re-render, making it perfect for targeting DOM elements or storing timer IDs.",
+                },
+                {
+                    q: "What is the correct way to access a DOM element using a ref in a functional component?",
+                    opts: [
+                        "Call `document.getElementById` inside the component's render body",
+                        "Pass the ref object to the element's `ref` prop, and access it via `refName.current` inside an effect or event handler",
+                        "Read the element directly from `window.elements` object",
+                        "Access it via `this.refs` property from the component argument",
+                    ],
+                    correct: 1,
+                    exp: "You declare a ref using `const myRef = useRef(null);` and attach it to a DOM element via `<div ref={myRef} />`. React assigns the DOM node to `myRef.current` once the component mounts, allowing you to access it in subsequent effects.",
+                },
+                {
+                    q: "Why does mutating `myRef.current = newValue` NOT cause a component to re-render?",
+                    opts: [
+                        "Because refs are declared outside of the React compiler",
+                        "Because `useRef` is a plain JavaScript object whose property updates are not tracked by React's state management reconciliation system",
+                        "Because refs are automatically frozen and immutable",
+                        "Because React blocks re-rendering if it sees the keyword 'current'",
+                    ],
+                    correct: 1,
+                    exp: "Unlike state updates (which call a setter function that notifies React to schedule a render), modifying a ref is a simple object property mutation. React is unaware of the mutation and does not schedule any re-renders.",
+                },
+                {
+                    q: "What does the `useMemo` hook return?",
+                    opts: [
+                        "A memoized function reference",
+                        "A memoized value returned by the execution of a calculation function",
+                        "A reference to a DOM node",
+                        "A state updater dispatcher",
+                    ],
+                    correct: 1,
+                    exp: "`useMemo` calls its calculation function during rendering and caches (memoizes) the return value. It only recalculates the value when one of the dependencies listed in its array changes.",
+                },
+                {
+                    q: "What is the difference between `useMemo` and `useCallback`?",
+                    opts: [
+                        "`useMemo` caches a function, whereas `useCallback` caches a value",
+                        "`useMemo` caches the result of calling a function; `useCallback` caches the function instance itself",
+                        "`useMemo` is synchronous; `useCallback` is asynchronous",
+                        "There is no difference; they are aliases for the same underlying implementation",
+                    ],
+                    correct: 1,
+                    exp: "`useMemo` memoizes the *result* of a function. `useCallback` memoizes the *function definition* itself, preventing it from being recreated on every render. In fact, `useCallback(fn, deps)` is equivalent to `useMemo(() => fn, deps)`.",
+                },
+                {
+                    q: "Why is it important to wrap callback functions passed to memoized children in `useCallback`?",
+                    opts: [
+                        "To enable network caching on event callbacks",
+                        "Otherwise, the parent recreates the function reference on every render, causing the child to fail its shallow prop comparison and re-render anyway",
+                        "It prevents browser memory leak warnings",
+                        "It converts functions into synchronous Web Workers",
+                    ],
+                    correct: 1,
+                    exp: "If you pass an inline function to a child component wrapped in `React.memo`, the child will see a new function reference on every parent render and re-render. Wrapping the callback in `useCallback` preserves the reference and avoids this.",
+                },
+                {
+                    q: "What are the performance implications of wrapping *every single* function and variable in `useCallback` and `useMemo`?",
+                    opts: [
+                        "It speeds up the application exponentially by avoiding all calculations",
+                        "It can degrade performance and increase complexity, as React must perform dependency comparisons and maintain closures for every hook call",
+                        "It compiles the code into binary assembly for faster client-side parsing",
+                        "It disables React's hot module reloading",
+                    ],
+                    correct: 1,
+                    exp: "Memoization is not free; it introduces memory overhead for storing calculations and dependency arrays, plus CPU cycles for comparison checks on every render. Overusing it without actual performance bottlenecks can make an app slower.",
+                },
+                {
+                    q: "What is the standard way to forward a `ref` through a custom component to one of its inner DOM elements (pre-React 19)?",
+                    opts: [
+                        "Pass it as a standard prop named `ref` and destructure it like any other prop",
+                        "Wrap the component in `React.forwardRef((props, ref) => { ... })`",
+                        "Use `useImperativeHandle` to bind the ref directly to the window object",
+                        "Class components are the only way to forward references",
+                    ],
+                    correct: 1,
+                    exp: "Before React 19, standard props did not allow capturing the `ref` keyword in child arguments. You had to wrap the child component in `React.forwardRef` to receive the ref parameter separately.",
+                },
+                {
+                    q: "What is the purpose of `useImperativeHandle`?",
+                    opts: [
+                        "To change props of a parent component directly",
+                        "To customize the instance value exposed to parent components when they use a ref on your component",
+                        "To force child elements to ignore click events",
+                        "To capture network status errors before React starts rendering",
+                    ],
+                    correct: 1,
+                    exp: "`useImperativeHandle` is used alongside `React.forwardRef` (or ref prop) to expose only custom properties or functions of a child component to the parent's ref, rather than exposing the raw underlying DOM node.",
+                },
+                {
+                    q: "What is the result of using a Hook inside a loop, such as `for` or `while`?",
+                    opts: [
+                        "React executes the hook in a multi-threaded web worker",
+                        "It will lead to bugs or errors because React depends on the order of hook execution remaining identical across render cycles",
+                        "The loop will execute only on the first iteration",
+                        "The compiler automatically expands the loop into individual variables",
+                    ],
+                    correct: 1,
+                    exp: "Calling hooks inside loops means their quantity or order can change between renders if loop ranges alter. This violates the Rules of Hooks and causes React to throw errors or map states incorrectly.",
+                },
+                {
+                    q: "How does `useReducer` bail out of a state update?",
+                    opts: [
+                        "By returning `undefined` from the reducer",
+                        "By returning the exact same state object (by reference) from the reducer function",
+                        "By throwing an error from inside the dispatch callback",
+                        "By calling `dispatch(null)`",
+                    ],
+                    correct: 1,
+                    exp: "If the reducer returns the exact same state object reference (compared via `Object.is`), React bails out of re-rendering the component and its children, matching the bailout behavior of `useState`.",
+                },
+                {
+                    q: "Why is it important that reducers in `useReducer` be pure functions?",
+                    opts: [
+                        "So that they run in asynchronous CPU microtasks",
+                        "Because React can invoke reducers multiple times during rendering, and side-effects (like APIs, timeouts, mutations) would yield unpredictable bugs",
+                        "Otherwise, they cannot accept payload parameters",
+                        "Pure functions are compressed more efficiently by bundlers",
+                    ],
+                    correct: 1,
+                    exp: "Reducers are executed during React's render phase. If they contain side effects (like data fetching, logging, or direct DOM manipulation), they will execute multiple times and disrupt the rendering lifecycle. Side effects should be handled in effects.",
+                },
+                {
+                    q: "If you pass `useCallback` a dependency array of `[]`, what happens to the function reference?",
+                    opts: [
+                        "It is recreated on every render",
+                        "It is memoized and remains the exact same function reference across all renders of the component lifecycle",
+                        "It runs only when the component unmounts",
+                        "It compiles to a static variable in the browser cache",
+                    ],
+                    correct: 1,
+                    exp: "An empty dependency array indicates that the function closes over no mutable dependencies. React will memoize the function on initial mount and return the identical function reference on every subsequent render.",
+                },
+                {
+                    q: "How can you pass a ref to a child component in React 19 without using `React.forwardRef`?",
+                    opts: [
+                        "You cannot; `forwardRef` is still mandatory in React 19",
+                        "In React 19, `ref` is now passed as a regular prop to components and can be destructured directly like other props",
+                        "By naming the prop `forwardedRef` instead of `ref`",
+                        "By setting the component's `useRef` attribute in a config block",
+                    ],
+                    correct: 1,
+                    exp: "React 19 simplifies ref forwarding by passing `ref` as a normal prop to components. You no longer need `React.forwardRef()`; you can destructure `ref` from props directly (e.g. `function MyInput({ label, ref })`).",
+                },
+                {
+                    q: "What happens if a custom Hook returns a value that changes references on every render (e.g., a newly created object) and is used in a dependency array?",
+                    opts: [
+                        "React caches the object keys and skips the check",
+                        "It will trigger any dependent hook (like `useEffect` or `useMemo`) to run on every render because the reference is always new",
+                        "React displays an alert popup warning the user",
+                        "The custom Hook is automatically re-compiled",
+                    ],
+                    correct: 1,
+                    exp: "If a custom hook returns a new object or array reference on every render, and that return value is placed in a dependency array of another hook, the dependency check will fail (since references differ) and run the dependent hook constantly.",
+                },
+                {
+                    q: "Which Hook can be used to read and manipulate cookies or URL query parameters dynamically in standard React?",
+                    opts: [
+                        "useParams",
+                        "There is no built-in Hook; you must use custom Hooks, third-party libraries, or web APIs directly",
+                        "useCookieState",
+                        "useWindowParams",
+                    ],
+                    correct: 1,
+                    exp: "React does not include built-in hooks for manipulating cookies or query parameters. You either write your own custom Hook using browser APIs (like `document.cookie` or `window.location`) or use router libraries like React Router.",
+                },
+                {
+                    q: "When using `useRef` to store a value, when does the initial value (e.g., `useRef(initialVal)`) get computed?",
+                    opts: [
+                        "On every single render, although React only assigns it on the first render",
+                        "Only once during the mounting phase, similar to functional state update arguments",
+                        "Only when the `.current` property is first accessed by an event",
+                        "Asynchronously when the DOM is painted",
+                    ],
+                    correct: 0,
+                    exp: "Just like `useState(value)`, React executes the expression inside `useRef(...)` on every single render, even though it only returns the initial value on mount. For heavy computations, you should initialize the ref lazily using null and computing it if null.",
+                },
+                {
+                    q: "Which Hook should be used when you need to run cleanups or layout computations *synchronously* before the browser paints, but after the DOM has been mutated?",
+                    opts: ["useEffect", "useLayoutEffect", "useInsertionEffect", "usePaintEffect"],
+                    correct: 1,
+                    exp: "`useLayoutEffect` runs synchronously after DOM mutations but before the paint. It is ideal for measuring layout sizes/scroll positions and making immediate DOM adjustments to prevent flickering.",
+                },
+
+                // React 18/19 Concurrent features (71-85)
+                {
+                    q: "What is the role of the `useTransition` hook introduced in React 18?",
+                    opts: [
+                        "To animate CSS transition effects on component updates",
+                        "To mark state updates as non-blocking 'transitions' that can be interrupted by higher-priority updates (like input typing)",
+                        "To perform page redirects between routes asynchronously",
+                        "To import component modules dynamically on hover",
+                    ],
+                    correct: 1,
+                    exp: "`useTransition` allows you to update state without blocking the UI. State updates inside `startTransition` are marked as low-priority transitions. If a user interacts with the app (e.g. types in an input) during rendering, React will pause the rendering of the transition and handle the input first.",
+                },
+                {
+                    q: "What values does the `useTransition` hook return?",
+                    opts: [
+                        "An array containing `[isPending, startTransition]`",
+                        "A single function callback to animate elements",
+                        "A promise that resolves when rendering finishes",
+                        "An object containing `{ loading, error, data }`",
+                    ],
+                    correct: 0,
+                    exp: "`useTransition` returns a state array with `isPending` (a boolean indicating if the transition is currently rendering) and `startTransition` (a function to wrap low-priority state updates).",
+                },
+                {
+                    q: "In React 18/19, what is the primary benefit of Suspense for data fetching?",
+                    opts: [
+                        "It speeds up database search speeds automatically",
+                        "It lets a component 'wait' for asynchronous data to load before rendering, displaying a fallback UI (like a spinner) in the meantime",
+                        "It runs async code in a background CPU worker",
+                        "It automatically caches requests in local storage",
+                    ],
+                    correct: 1,
+                    exp: "Suspense lets you declaratively specify a loading state (using the `fallback` prop) for a component tree while its children are resolving asynchronous operations (like loading data or lazy-loaded code).",
+                },
+                {
+                    q: "What is the new `use` hook introduced in React 19?",
+                    opts: [
+                        "A general replacement for all existing Hooks in React",
+                        "A hook that can consume promises or context conditionally and inside loops/conditionals",
+                        "A tool to import external ES modules at runtime",
+                        "A hook that replaces the `useEffect` cleanup return value",
+                    ],
+                    correct: 1,
+                    exp: "The new `use` API in React 19 is unique because it can be called conditionally and inside loops, unlike regular Hooks. It accepts a Promise or a Context, suspends rendering while the promise resolves, or reads the context value.",
+                },
+                {
+                    q: "How does React 19's `use` hook handle a passed Promise?",
+                    opts: [
+                        "It automatically converts the promise into a useState dispatcher",
+                        "It suspends the component rendering until the promise resolves, integration-wise with closest `<Suspense>` boundaries",
+                        "It resolves the promise in the browser background and alerts the user on completion",
+                        "It rejects the promise if it takes more than 1 second to load",
+                    ],
+                    correct: 1,
+                    exp: "When you pass a Promise to `use(promise)`, React suspends rendering of that component until the promise resolves. The closest parent `<Suspense>` boundary is displayed while the promise is pending.",
+                },
+                {
+                    q: "What is the role of the `useOptimistic` hook in React 19?",
+                    opts: [
+                        "To automatically assume network calls will always succeed and hide error bounds",
+                        "To display an 'optimistic' state to the user while an async action (like a server request) is in progress, reverting if it fails",
+                        "To speed up CSS animations using GPU hardware acceleration",
+                        "To cache form validation criteria",
+                    ],
+                    correct: 1,
+                    exp: "`useOptimistic` is a React 19 hook that allows you to optimistically update the UI during async actions. It takes a state value and returns a version that immediately updates with your predicted value, then automatically reverts once the actual async action resolves.",
+                },
+                {
+                    q: "What is 'Server Actions' in React 19 / modern meta-frameworks?",
+                    opts: [
+                        "Direct calls to server-side databases from client components inside Chrome DevTools",
+                        "Asynchronous functions defined on the server that can be called directly from client components or HTML forms, eliminating the need to write manual API endpoints",
+                        "Node.js background scripts that monitor CPU usage of React apps",
+                        "Client-side scripts that compile HTML templates into static files",
+                    ],
+                    correct: 1,
+                    exp: "Server Actions let client components invoke code that runs on the server directly, using standard function call semantics. They are marked with the `'use server'` directive at the top of the function or file.",
+                },
+                {
+                    q: "In React 19, how can you track the pending state and response of a form action automatically?",
+                    opts: [
+                        "By querying `document.forms[0].status`",
+                        "By using the `useActionState` hook (formerly `useFormState`)",
+                        "By listening to the window `submit` event via layout effects",
+                        "By wrapping form fields in a custom Redux dispatcher",
+                    ],
+                    correct: 1,
+                    exp: "The `useActionState` hook is introduced in React 19 to handle actions in forms. It takes an action function and returns `[state, formAction, isPending]`, giving you the action's returned status and a loading indicator automatically.",
+                },
+                {
+                    q: "Which hook can be used inside form child elements to access parent form status information (like pending state) without prop drilling?",
+                    opts: ["useFormStatus", "useFormState", "useActionState", "useFormPending"],
+                    correct: 0,
+                    exp: "`useFormStatus` is a React 19 hook that gives child components of a `<form>` access to status parameters (such as `pending`, `data`, `method`, and `action`) of the containing form.",
+                },
+                {
+                    q: "Why must `useFormStatus` be called from a component that is rendered *inside* a `<form>` element, rather than the component containing the `<form>` itself?",
+                    opts: [
+                        "It is a restriction of the HTML DOM querySelector API",
+                        "It behaves like a context consumer, reading the status from the nearest parent form context, which only exists for children of the form",
+                        "It requires parent elements to be absolute positioned",
+                        "It is a legacy rule that is bypassed in strict mode",
+                    ],
+                    correct: 1,
+                    exp: "`useFormStatus` uses React's context mechanism internally. The `<form>` element acts as the provider. Therefore, only components nested inside the `<form>` can read the form's status, not the component that renders the `<form>` itself.",
+                },
+                {
+                    q: 'How does React 19 handle stylesheets (`<link rel="stylesheet">`) and metadata tags (like `<meta>`, `<title>`) placed inside component trees?',
+                    opts: [
+                        "React ignores them and treats them as standard HTML children",
+                        "React automatically hoists them to the `<head>` of the document to ensure correct loading and deduplication",
+                        "React throws a hydration mismatch error if metadata is inside `<body>`",
+                        "React displays them as text at the top of the component",
+                    ],
+                    correct: 1,
+                    exp: "React 19 has built-in support for document metadata and resources. It hoists elements like `<title>`, `<meta>`, and `<link>` to the document's `<head>` automatically, deduplicating stylesheet references if multiple components use them.",
+                },
+                {
+                    q: "What is the behavior of React's Concurrent rendering mode?",
+                    opts: [
+                        "It runs rendering on multiple background OS threads using Web Workers",
+                        "It allows React to pause, resume, or discard rendering computations midway to respond to user inputs, making the UI feel smoother",
+                        "It executes all state changes inside synchronized mutex blocks",
+                        "It disables rendering optimizations in Chrome and Safari browsers",
+                    ],
+                    correct: 1,
+                    exp: "Concurrent rendering is a fundamental mechanism that allows React to work on multiple tasks at once. React can pause rendering of low-priority updates (like rendering a list) to immediately handle high-priority events (like typing), and resume the list render later.",
+                },
+                {
+                    q: "What is the purpose of `useInsertionEffect`?",
+                    opts: [
+                        "To insert new child components into the DOM dynamically",
+                        "To insert styling rules into the DOM before any layout effects run, specifically for CSS-in-JS libraries to avoid layout thrashing",
+                        "To track key insertion events in form inputs",
+                        "To inject analytics scripts asynchronously",
+                    ],
+                    correct: 1,
+                    exp: "`useInsertionEffect` runs *before* any layout effects and before DOM elements are printed. It is intended specifically for CSS-in-JS libraries to inject `<style>` tags dynamically into the DOM before layout triggers, preventing style recalculations.",
+                },
+                {
+                    q: "In React 18/19, how can you trigger a server-side hydration of a page partially or progressively?",
+                    opts: [
+                        "By utilizing the `<Suspense>` component around slow-loading client trees",
+                        "By calling `hydrateRoot` inside a background setTimeout loop",
+                        "By loading scripts using the `defer` keyword in index.html",
+                        "By disabling JS on the server completely",
+                    ],
+                    correct: 0,
+                    exp: "Wrapping components in `<Suspense>` allows React to hydrate the page progressively. The HTML is sent immediately, and slow sections are hydrated asynchronously as their JS bundles load, keeping the page interactive.",
+                },
+                {
+                    q: "Which function was replaced by `createRoot` in React 18 for mounting a client-side application?",
+                    opts: ["React.mount()", "ReactDOM.render()", "ReactDOM.hydrate()", "React.createElement()"],
+                    correct: 1,
+                    exp: "In React 18, `ReactDOM.render` was replaced by the new root API `ReactDOM.createRoot` to enable Concurrent Mode features and improve entry point structure.",
+                },
+
+                // Rendering Techniques & RSC (86-100)
+                {
+                    q: "What is the core difference between React Server Components (RSC) and standard Client Components?",
+                    opts: [
+                        "RSCs run only on the server, send zero JavaScript bundles to the client, and cannot use state or interactive hooks (like `useState` or `useEffect`)",
+                        "RSCs run on the client but compile using Node.js modules",
+                        "Client Components are only hydrated on the server and do not support dynamic styles",
+                        "RSCs compile JSX elements into raw text files stored in DBs",
+                    ],
+                    correct: 0,
+                    exp: "React Server Components are executed on the server, generating static structures that are sent to the client. Since they do not run on the client browser, their code dependencies aren't downloaded, reducing JS bundle sizes. However, they lack client features like state (`useState`), effects (`useEffect`), and browser APIs.",
+                },
+                {
+                    q: "How do you designate a component as a Client Component in a codebase that supports React Server Components?",
+                    opts: [
+                        "Add the directive `'use client'` at the very top of the file",
+                        "Export the component wrapped in a `React.client()` call",
+                        "Name the file with a `.client.js` extension only",
+                        "Declare the component using class syntax rather than function syntax",
+                    ],
+                    correct: 0,
+                    exp: "Adding the `'use client'` directive at the top of a file sets the boundary between server and client modules. Any component imported in this file or declared within it becomes a Client Component, allowing client interactivity.",
+                },
+                {
+                    q: "Can you import a Server Component directly into a Client Component?",
+                    opts: [
+                        "Yes, you can import and render them like any normal component",
+                        "No, you cannot import Server Components in Client Components. If a Client Component needs a Server Component, it must be passed as `children` or props instead",
+                        "Only if the Server Component has no dependencies",
+                        "Only if the Client Component is wrapped in an Error Boundary",
+                    ],
+                    correct: 1,
+                    exp: "Client Components cannot import Server Components because Server Components run on the server and cannot be executed on the client. To nest a Server Component inside a Client Component, you pass it as a child (e.g. `<ClientComponent><ServerComponent /></ClientComponent>`) where the Server Component is resolved on the server first.",
+                },
+                {
+                    q: "What does Server-Side Rendering (SSR) do in React?",
+                    opts: [
+                        "It renders the full interactive JS application in a cloud database",
+                        "It pre-renders the React component tree into a static HTML string on the server and sends it to the browser, which is then hydrated with JS",
+                        "It compiles JSX elements into binary machine code for immediate OS execution",
+                        "It replaces the browser's Javascript engine with server-side V8 calls",
+                    ],
+                    correct: 1,
+                    exp: "SSR converts React components into static HTML on the server. The user gets a fully rendered HTML page immediately, which improves perceived loading speed and SEO, before the client JavaScript executes and makes the page interactive (hydration).",
+                },
+                {
+                    q: "What is the process of 'Hydration' in React?",
+                    opts: [
+                        "Compiling JS modules into a single stylesheet bundle",
+                        "The process where client-side React attaches event listeners to the pre-rendered HTML sent by the server, making the page interactive",
+                        "Uploading component state objects to an external data sync server",
+                        "Optimizing React lists using CSS styles to remove empty scroll gaps",
+                    ],
+                    correct: 1,
+                    exp: "Hydration is the process of client-side React reading the HTML generated by the server, building the virtual DOM tree, and attaching event listeners to matching DOM elements to make the static markup interactive.",
+                },
+                {
+                    q: "What causes a 'Hydration Mismatch' warning in React?",
+                    opts: [
+                        "The React version on the server is different from the version on the client",
+                        "The pre-rendered HTML from the server does not exactly match the DOM structure generated by the client on initial render (e.g. using `new Date()` or `Math.random()` in render)",
+                        "An image tag is missing its `src` property",
+                        "The database returned fewer rows than requested by the component",
+                    ],
+                    correct: 1,
+                    exp: "A hydration mismatch occurs when the HTML structure created by the server differs from the initial client render. Common causes include conditional rendering based on client-only values (like `window`), or rendering dynamic values like timestamps that change between server run and client hydration.",
+                },
+                {
+                    q: "How can you resolve a component that requires browser-only features (like `window.localStorage`) from causing hydration errors in SSR?",
+                    opts: [
+                        "Wrap the code block in a `useLayoutEffect` check",
+                        "Access the feature inside `useEffect` (which only runs on the client), or guard the rendering behind a state variable like `isMounted` which is set to true on mount",
+                        "Disable strict mode in index.js",
+                        "Use `dangerouslySetInnerHTML` to inject the localStorage script",
+                    ],
+                    correct: 1,
+                    exp: "`useEffect` only runs on the client. By setting a state variable `isMounted` to `true` in `useEffect` and conditionally rendering browser-specific items only if `isMounted` is true, you ensure the server HTML matches the initial client HTML.",
+                },
+                {
+                    q: "Which directive designates a file as a module that contains Server Actions in React 19?",
+                    opts: ["'use server'", "'use action'", "'use server-action'", "'use api'"],
+                    correct: 0,
+                    exp: "The `'use server'` directive is placed at the top of a file or function to designate it as a Server Action. It tells the bundler that this code should run on the server and generate a network endpoint that can be securely called from the client.",
+                },
+                {
+                    q: "Which React rendering pattern generates static HTML pages at build time, caching them for subsequent requests?",
+                    opts: [
+                        "SSR (Server-Side Rendering)",
+                        "SSG (Static Site Generation)",
+                        "CSR (Client-Side Rendering)",
+                        "ISR (Incremental Static Regeneration)",
+                    ],
+                    correct: 1,
+                    exp: "SSG pre-renders components into static HTML files during the build process. These files are served directly from a CDN, making load times extremely fast and lowering server load.",
+                },
+                {
+                    q: "What is Incremental Static Regeneration (ISR)?",
+                    opts: [
+                        "Re-building the entire site from scratch whenever any database row updates",
+                        "A pattern that allows updating static pages in the background after they have been built and deployed, without rebuilding the whole site",
+                        "Compiling individual JSX files inside the client's cache dynamically",
+                        "A method to stream HTML parts using layout transitions",
+                    ],
+                    correct: 1,
+                    exp: "ISR (popularized by Next.js) allows you to update static content on a page-by-page basis in the background. It serves static pages instantly, regenerates them in the background after a specified timeout, and serves the updated page for subsequent requests.",
+                },
+                {
+                    q: "What does Client-Side Rendering (CSR) mean?",
+                    opts: [
+                        "The server sends a blank HTML file with JS script tags, and the browser compiles and renders the entire UI dynamically using Javascript",
+                        "Rendering components inside the browser's database store",
+                        "Translating CSS tags into layout modules in Chrome",
+                        "Rendering views on the server and sending snapshots to the client",
+                    ],
+                    correct: 0,
+                    exp: "In CSR, the server sends a minimal HTML container. The browser downloads the Javascript bundle, executes it, builds the DOM tree, and fetches data, doing all UI generation on the client side.",
+                },
+                {
+                    q: "Can Server Components import and consume Client Components?",
+                    opts: [
+                        "Yes, Server Components can import and render Client Components directly",
+                        "No, Server Components can only import other Server Components",
+                        "Only if they are wrapped in an iframe",
+                        "Only if the Client Component does not use hooks",
+                    ],
+                    correct: 0,
+                    exp: "Server Components can freely import and render Client Components. When doing so, the server compiles the static layout up to the Client Component boundary, sending placeholders for the client components to be instantiated and hydrated on the client browser.",
+                },
+                {
+                    q: "Why can Server Components NOT use interactive hooks like `useState` or `useEffect`?",
+                    opts: [
+                        "Server Components execute once on the server to generate a static UI structure, meaning they have no persistent instance in the browser to maintain state or handle client lifecycles",
+                        "The React runtime blocks hooks on the server because of security concerns",
+                        "Hooks are too slow for server environments",
+                        "Because Node.js does not support array structures",
+                    ],
+                    correct: 0,
+                    exp: "Server Components run on the server to generate HTML and static payloads. They do not persist or run in the browser's memory, so client-side concepts like state mutations (`useState`) or client lifecycle triggers (`useEffect`) cannot occur.",
+                },
+                {
+                    q: "In React 18, what is the role of `renderToPipeableStream`?",
+                    opts: [
+                        "To compress JS script files using gzip streaming",
+                        "To stream the pre-rendered HTML from the server to the client progressively, allowing Suspense boundaries to load content as it becomes available",
+                        "To pipe database calls into React components dynamically",
+                        "To stream microphone data into canvas elements",
+                    ],
+                    correct: 1,
+                    exp: "`renderToPipeableStream` is a Node.js-specific rendering API that enables streaming HTML output from the server. It allows sending the static structure immediately and streaming slow-loading Suspense fragments down the same HTTP connection once they resolve.",
+                },
+                {
+                    q: "What is the primary benefit of React Server Components over Server-Side Rendering (SSR)?",
+                    opts: [
+                        "SSR does not support CSS, whereas RSCs do",
+                        "RSCs reduce the JavaScript bundle size shipped to the client by keeping server dependencies on the server, whereas SSR still requires shipping the full JS bundle for hydration",
+                        "RSCs run faster on older mobile browsers than SSR",
+                        "RSCs eliminate the need for hydration entirely for all elements",
+                    ],
+                    correct: 1,
+                    exp: "RSCs and SSR are complementary. SSR pre-renders pages to HTML but still ships all component JS code to the client for hydration. RSCs keep component code on the server, sending only static data/structure, resulting in smaller bundles.",
+                },
+
+                // Component Lifecycle, Error Boundaries, Portals, Suspense (101-115)
+                {
+                    q: "What is an 'Error Boundary' in React?",
+                    opts: [
+                        "A try/catch block wrapped around async fetch calls",
+                        "A class component that catches JavaScript errors anywhere in its child component tree, logs those errors, and displays a fallback UI",
+                        "A compiler check that validates state parameters during compilation",
+                        "A native browser window listener for unhandled exceptions",
+                    ],
+                    correct: 1,
+                    exp: "Error Boundaries are special React components that catch JS errors during rendering, lifecycles, and constructors of their child components. They prevent the entire application from crashing by displaying fallback UIs instead.",
+                },
+                {
+                    q: "Which lifecycle methods must a class component implement to become an Error Boundary?",
+                    opts: [
+                        "`componentDidMount` or `componentWillUnmount`",
+                        "`getDerivedStateFromError` or `componentDidCatch`",
+                        "`shouldComponentUpdate` or `render`",
+                        "`getSnapshotBeforeUpdate` or `componentDidUpdate`",
+                    ],
+                    correct: 1,
+                    exp: "To serve as an error boundary, a class component must define either `static getDerivedStateFromError()` (to update state and render a fallback UI) or `componentDidCatch()` (to log error information).",
+                },
+                {
+                    q: "Why are there no React Hooks for Error Boundaries in functional components?",
+                    opts: [
+                        "React hooks cannot catch synchronous errors in Javascript",
+                        "Functional components cannot catch errors because they lack a persistent backing instance. Hence, class components remain required for error boundary features",
+                        "They are planned for deprecation in React 19",
+                        "Functional components compile to simple functions which handle errors via standard `try/catch` wrappers around the whole component",
+                    ],
+                    correct: 1,
+                    exp: "As of React 19, there is still no functional equivalent hook (like `useErrorBoundary`) for catching render errors. Developers must use class components (or libraries like `react-error-boundary` which wrap class components) to implement error boundaries.",
+                },
+                {
+                    q: "What type of errors are NOT caught by React Error Boundaries?",
+                    opts: [
+                        "Errors during rendering of children components",
+                        "Errors inside event handlers, asynchronous code (e.g. `setTimeout` or `fetch` callbacks), and server-side rendering",
+                        "Errors inside constructor functions of child components",
+                        "Errors inside class component lifecycle methods",
+                    ],
+                    correct: 1,
+                    exp: "Error boundaries only catch errors during React's rendering phase. They do *not* catch errors inside event handlers (since these don't run during rendering), async code (like promises), or server-rendering errors.",
+                },
+                {
+                    q: "What is the purpose of `ReactDOM.createPortal`?",
+                    opts: [
+                        "To navigate users to external web links inside an iframe",
+                        "To render a child component into a DOM node that exists outside the DOM hierarchy of the parent component",
+                        "To share context variables between different tab windows",
+                        "To cache elements inside the browser's service worker",
+                    ],
+                    correct: 1,
+                    exp: "Portals allow rendering child elements into a different part of the DOM (like mounting a modal at the bottom of `<body>`), while maintaining full React component features like event bubbling and context access.",
+                },
+                {
+                    q: "Despite being rendered in a different DOM node via a Portal, how do events bubble in React?",
+                    opts: [
+                        "Events bubble up the physical HTML DOM tree, ignoring the React component tree",
+                        "Events bubble up the React component tree (virtual DOM tree) to ancestors, regardless of where they reside in the physical DOM",
+                        "Events do not bubble at all when using Portals",
+                        "Events bubble only if you pass a `bubble=true` prop",
+                    ],
+                    correct: 1,
+                    exp: "Even though a portal is mounted in a different physical DOM location, it still behaves like a normal React component in the virtual tree. Events (like click handlers) bubble up to parent components in the React tree.",
+                },
+                {
+                    q: "What is the primary purpose of the `React.lazy` function?",
+                    opts: [
+                        "To delay the render execution of a component by 1 second",
+                        "To dynamically import components, loading their JavaScript bundles only when they are first rendered on screen",
+                        "To cache the output of heavy math operations",
+                        "To throttle button click event updates",
+                    ],
+                    correct: 1,
+                    exp: "`React.lazy` is used to load components dynamically. It returns a component that is loaded asynchronously, reducing initial bundle sizes by splitting code into separate chunks (code splitting).",
+                },
+                {
+                    q: "What React component must wrap a lazy-loaded component created with `React.lazy`?",
+                    opts: ["`<React.Fragment>`", "`<Suspense>`", "`<ErrorBoundary>`", "`<Profiler>`"],
+                    correct: 1,
+                    exp: "A lazy component must be rendered inside a `<Suspense>` component. The `Suspense` component specifies a `fallback` UI (like a loading indicator) to show while the lazy-loaded module is being downloaded.",
+                },
+                {
+                    q: "What is the purpose of the `Profiler` component in React?",
+                    opts: [
+                        "To trace network requests made by components",
+                        "To measure how often a React application renders and the 'cost' of rendering, helping identify performance bottlenecks",
+                        "To block unauthenticated users from viewing certain components",
+                        "To compile CSS styles into critical styling pathways",
+                    ],
+                    correct: 1,
+                    exp: "The `Profiler` component measures the duration and cost of rendering sections of a component tree. It accepts an `onRender` callback function which gets called with performance metrics whenever a commit occurs.",
+                },
+                {
+                    q: "What is the legacy lifecycle method `shouldComponentUpdate` used for in Class components?",
+                    opts: [
+                        "To fetch data from remote servers after updates",
+                        "To tell React whether a component should trigger a re-render in response to state or props changes, optimizing performance",
+                        "To clean up event listeners before unmounting",
+                        "To set the default state properties based on updates",
+                    ],
+                    correct: 1,
+                    exp: "`shouldComponentUpdate` returns a boolean. If it returns `false`, React skips re-rendering the component and its children for that render cycle. It is the class component equivalent of wrapping functional components in `React.memo`.",
+                },
+                {
+                    q: "Which method is the Class component equivalent of `useEffect`'s mount and update behavior combined?",
+                    opts: [
+                        "`componentWillMount` and `componentWillUpdate`",
+                        "`componentDidMount` and `componentDidUpdate`",
+                        "`render` and `constructor`",
+                        "`getDerivedStateFromProps`",
+                    ],
+                    correct: 1,
+                    exp: "`componentDidMount` runs after the component mounts, and `componentDidUpdate` runs after props or state change. In functional components, `useEffect` handles both behaviors depending on its dependency array.",
+                },
+                {
+                    q: "When does `componentWillUnmount` execute in a Class component?",
+                    opts: [
+                        "Right after the component re-renders",
+                        "Immediately before a component is destroyed and unmounted from the DOM",
+                        "When an error is thrown in a child component",
+                        "Whenever the component receives new props",
+                    ],
+                    correct: 1,
+                    exp: "`componentWillUnmount` runs right before a component is removed from the DOM. It is used to clear timers, cancel network requests, and remove event listeners, corresponding to the cleanup function returned by `useEffect`.",
+                },
+                {
+                    q: "Why is it unsafe to perform state updates inside class component static method `getDerivedStateFromProps`?",
+                    opts: [
+                        "It doesn't have access to the component instance (`this`), and it runs on every render, so side effects would cause loops or errors",
+                        "It runs asynchronously after the DOM paint is completed",
+                        "It is deprecated in React 18 and causes crashes",
+                        "It is restricted to returning CSS configurations only",
+                    ],
+                    correct: 0,
+                    exp: "`getDerivedStateFromProps` is a static method, meaning it does not have access to `this` (the component instance). It is designed purely to return an object to update the state based on props changes, and running side effects or calling external setters there is invalid.",
+                },
+                {
+                    q: "What does `<SuspenseList>` do in React?",
+                    opts: [
+                        "It generates list elements with custom scroll animations",
+                        "It coordinates the revealing order of multiple nested Suspense boundaries, preventing layouts from shifting as data loads",
+                        "It acts as a caching store for API requests",
+                        "It automatically runs parallel fetch requests in browser threads",
+                    ],
+                    correct: 1,
+                    exp: "`SuspenseList` helps coordinate the loading state of multiple nested `<Suspense>` components. It lets you configure components to render in a specific order (e.g. forward, backward, or together) instead of popping in randomly.",
+                },
+                {
+                    q: "If a component throws an error during its initial render, what happens if there is no Error Boundary active in the ancestor tree?",
+                    opts: [
+                        "React renders the rest of the page and hides only the failed component",
+                        "The entire React component tree is unmounted, resulting in a blank page for the user",
+                        "React re-renders the component continuously in an infinite loop",
+                        "The browser automatically triggers a hard refresh",
+                    ],
+                    correct: 1,
+                    exp: "As of React 16+, errors that are not caught by an error boundary will cause the entire React component tree to unmount. This results in a completely blank screen, which is why error boundaries are critical in production.",
+                },
+
+                // Performance Tuning (116-130)
+                {
+                    q: "How does `React.memo` optimize functional components?",
+                    opts: [
+                        "It automatically memoizes all variables declared in the function body",
+                        "It checks if the component's props have changed (using shallow comparison) before deciding whether to re-render it",
+                        "It forces the component to render on a separate worker thread",
+                        "It stores the rendered HTML in local storage",
+                    ],
+                    correct: 1,
+                    exp: "`React.memo` is a higher-order component that skips re-rendering a component if its props have not changed. By default, it performs a shallow comparison of the props object.",
+                },
+                {
+                    q: "What comparison check does `React.memo` use by default for props?",
+                    opts: [
+                        "Deep equality comparison (recursive comparison of nested object fields)",
+                        "Shallow equality comparison (comparing object keys and checking references)",
+                        "Loose comparison (`==` operator)",
+                        "No comparison; it only check state changes",
+                    ],
+                    correct: 1,
+                    exp: "`React.memo` uses a shallow comparison. If props contain nested objects or arrays whose references change on every render, the comparison returns false and the component re-renders. You can provide a custom comparison function as the second argument.",
+                },
+                {
+                    q: "Scenario: You write `<button onClick={() => handleClick()}>Click</button>`. What is the performance impact of this inline function?",
+                    opts: [
+                        "It throws a compilation warning and runs slowly",
+                        "It creates a new function instance on every single render, which can cause child components to re-render if passed down as a prop",
+                        "It is optimized automatically by React's compiler to run as a static function",
+                        "It triggers garbage collection which freezes the UI",
+                    ],
+                    correct: 1,
+                    exp: "Defining functions inline in JSX means a new function object reference is created on every render. If passed to basic HTML tags (like `<button>`), the overhead is trivial. However, if passed as a prop to a memoized child component, it breaks `React.memo`'s shallow comparison.",
+                },
+                {
+                    q: "How does list virtualization (windowing) optimize rendering of huge datasets (e.g. 10,000 list items)?",
+                    opts: [
+                        "It renders only the items currently visible in the user's viewport, mounting and unmounting DOM nodes dynamically as the user scrolls",
+                        "It compresses list data into tiny string formats before rendering",
+                        "It splits the rendering task into 100 separate Web Workers",
+                        "It converts list nodes into static SVG icons",
+                    ],
+                    correct: 0,
+                    exp: "List virtualization libraries (like `react-window` or `react-virtualized`) render only the small subset of elements visible in the viewport. As the user scrolls, DOM nodes are recycled or swapped out, preventing the browser from choking on thousands of DOM elements.",
+                },
+                {
+                    q: "Why is it bad practice to generate random values (like `Math.random()`) inside a component render loop or use them as keys?",
+                    opts: [
+                        "It triggers Chrome sandbox restrictions",
+                        "The keys change on every single render, causing React to discard the DOM nodes and recreate them from scratch, leading to awful performance and lost state",
+                        "It prevents React from compressing the code bundle",
+                        "Math operations block render cycles synchronous execution",
+                    ],
+                    correct: 1,
+                    exp: "Keys must be stable and unique. If a key is randomly generated on every render, React sees it as a completely new component. It destroys the old DOM node and mounts a new one, losing input focus, state, and causing terrible rendering speed.",
+                },
+                {
+                    q: "What is the compiler tool that React announced (formerly React Forget) to automate memoization (`useMemo` and `useCallback` equivalents)?",
+                    opts: ["React Optimizer", "React Compiler", "React Memoize-Tool", "React Babel-Plugin-Auto"],
+                    correct: 1,
+                    exp: "The React Compiler (introduced as experimental/stable in React 19) compiles component code and automatically injects memoization checks, rendering manual use of `useMemo` and `useCallback` mostly unnecessary in the future.",
+                },
+                {
+                    q: "What does code-splitting in React accomplish?",
+                    opts: [
+                        "It splits component code into multiple browser processes",
+                        "It breaks down large JavaScript bundles into smaller chunks that can be loaded dynamically on demand, speeding up initial page load times",
+                        "It compiles code into CSS, HTML, and JS separately",
+                        "It automatically runs unit tests in parallel",
+                    ],
+                    correct: 1,
+                    exp: "Code splitting allows the bundler to output multiple smaller files instead of one huge bundle. You load only the code required for the current screen, saving bandwidth and improving startup speeds.",
+                },
+                {
+                    q: "Which of the following causes a component to re-render in React?",
+                    opts: [
+                        "State update, parent component re-rendering, or changes to consumed Context values",
+                        "Only when props actually change",
+                        "Mutating local variables or modifying a `useRef` current property",
+                        "Whenever a network fetch request completes in the background",
+                    ],
+                    correct: 0,
+                    exp: "React components re-render in three core scenarios: when their own state updates, when their parent component re-renders, or when context values they consume change. Modifying local variables or refs does *not* trigger renders.",
+                },
+                {
+                    q: "How can you optimize a component tree to prevent child components from re-rendering when parent state changes, without using `React.memo`?",
+                    opts: [
+                        "By passing the child components as `children` props to the parent component, allowing React to reuse the children references",
+                        "By converting children components to inline HTML text",
+                        "By declaring children components inside class getters",
+                        "By making all parent variables static",
+                    ],
+                    correct: 0,
+                    exp: "If a component accepts children via `children` prop, and the parent's state updates, React doesn't recreate the children elements because their reference was created outside the parent's render block. This is a powerful, dependency-free performance pattern.",
+                },
+                {
+                    q: "What is the consequence of rendering an inline styled object like `<div style={{ color: 'red' }}>` in React?",
+                    opts: [
+                        "React will fail to apply the style rules in production",
+                        "A new style object reference is created on every render, but since it is a standard DOM element, the performance impact is negligible unless passed to heavy custom elements",
+                        "React compiles it to a global stylesheet sheet dynamically",
+                        "It triggers a console warning in strict mode",
+                    ],
+                    correct: 1,
+                    exp: "Creating inline objects in JSX constructs a new object reference on every render. For standard DOM elements (like `div`), this is extremely cheap. However, if passed down as a prop to a memoized custom component, it will break the memoization.",
+                },
+                {
+                    q: "Which tool can you use to inspect rendering performance, see which components re-rendered, and what props changed in real-time?",
+                    opts: ["React DevTools Profiler tab", "Chrome Network panel", "Webpack Bundle Analyzer", "React Lint-Checker"],
+                    correct: 0,
+                    exp: "The Profiler tab in React DevTools allows you to record rendering cycles of your application and inspect details, including why a component re-rendered and the duration of each commit.",
+                },
+                {
+                    q: "What does the option 'Highlight updates when components render' in React DevTools do?",
+                    opts: [
+                        "It adds green borders around text elements containing numbers",
+                        "It flashes colored borders around DOM elements on screen when their corresponding React component re-renders",
+                        "It displays errors on screen as console logs",
+                        "It increases the brightness of the screen",
+                    ],
+                    correct: 1,
+                    exp: "Enabling this setting causes React DevTools to flash colored outlines around components on the screen when they re-render, giving a visual indicator of unexpected or redundant rendering cycles.",
+                },
+                {
+                    q: "Why is the use of `bind(this)` or inline arrow functions inside class component render methods discouraged for performance?",
+                    opts: [
+                        "They throw errors during browser compiling checks",
+                        "They recreate function instances on every render, breaking shallow comparisons of children",
+                        "They prevent class components from unmounting",
+                        "They disable lifecycle hooks",
+                    ],
+                    correct: 1,
+                    exp: "Similar to inline functions in functional components, using `this.handleClick.bind(this)` or arrow functions in class component render blocks creates a new function reference on every render, disrupting memoization in child components.",
+                },
+                {
+                    q: "How does React 18's transition feature optimize the paint pipeline?",
+                    opts: [
+                        "It forces animations to run at 120fps using GPU threads",
+                        "It splits updates into critical (blocking) and transition (non-blocking) tasks, allowing low-priority tasks to yield to user inputs during rendering",
+                        "It bypasses DOM paint operations for offscreen content",
+                        "It minifies JSX code at runtime",
+                    ],
+                    correct: 1,
+                    exp: "Under Concurrent Mode, transition state updates are calculated in the background. If a user interrupts the UI, React discards the unfinished transition render and handles the user input immediately, preventing interface lockups.",
+                },
+                {
+                    q: "What is the purpose of `useDeferredValue`'s second parameter or behavior in terms of performance?",
+                    opts: [
+                        "It schedules updates inside a service worker queue",
+                        "It returns the previous value during urgent renders, and schedules a deferred render in the background to calculate the new value",
+                        "It enforces a strict timer debounce delay (in milliseconds)",
+                        "It caches the value in cookies",
+                    ],
+                    correct: 1,
+                    exp: "`useDeferredValue` does not set a timer (like debounce). Instead, it returns the stale value immediately when an urgent render is active, and performs the update in the background when the main thread becomes idle.",
+                },
+
+                // State Management, Context Performance, Prop Drilling, Redux/Zustand context (131-140)
+                {
+                    q: "What is 'prop drilling' in React?",
+                    opts: [
+                        "The process of validating prop types using TypeScript schemas",
+                        "Passing props down through multiple layers of nested components that do not need the data, just to reach a deeply nested child",
+                        "Linking state parameters to database tables directly",
+                        "Using styled-components to modify layout properties dynamically",
+                    ],
+                    correct: 1,
+                    exp: "Prop drilling is a common pattern/problem where data must be passed through many intermediate components that have no interest in the data themselves, solely to deliver it to a distant leaf component, making code maintenance tedious.",
+                },
+                {
+                    q: "Which of the following is a common way to solve prop drilling without using external state management libraries?",
+                    opts: [
+                        "Component composition (passing components as props) or using the React Context API",
+                        "Writing all functions inside global window variables",
+                        "Replacing all functional components with class components",
+                        "Using refs to update DOM elements directly",
+                    ],
+                    correct: 0,
+                    exp: "You can solve prop drilling by utilizing component composition (passing the leaf component directly with props pre-bound) or using the Context API to broadcast the data directly to consumers down the tree.",
+                },
+                {
+                    q: "What is the primary drawback of using React Context for highly dynamic global state (e.g. state changing multiple times per second)?",
+                    opts: [
+                        "Context values cannot hold arrays or object structures",
+                        "Any change to the context value forces *all* consuming components to re-render, which can trigger massive render cascades and lag",
+                        "It triggers browser memory limit errors",
+                        "It requires a paid license from React developers",
+                    ],
+                    correct: 1,
+                    exp: "React Context is not optimized for high-frequency updates. Since every change to the provider's value forces every consumer component to re-render, it can lead to severe performance issues in complex or large trees.",
+                },
+                {
+                    q: "How can you optimize Context performance to avoid unnecessary consumer re-renders?",
+                    opts: [
+                        "Split state into multiple independent, smaller contexts; or memoize the provider's children",
+                        "Make the context value a mutable global variable",
+                        "Access context values only inside click event handlers",
+                        "Use `useLayoutEffect` to clean up values on every click",
+                    ],
+                    correct: 0,
+                    exp: "Splitting a single large context (e.g. holding both theme and user authentication state) into separate contexts ensures that components only listen and react to the specific state slice they require.",
+                },
+                {
+                    q: "What is a major architectural difference between Redux/Zustand and React Context?",
+                    opts: [
+                        "Redux and Zustand are built-in React hooks, whereas Context is an external package",
+                        "Redux and Zustand allow components to subscribe to specific, small slices of state, only re-rendering when that slice changes; Context re-renders on any value update",
+                        "Redux stores state in CSS variables, whereas Context uses JavaScript memory",
+                        "Context is compiled to WebAssembly, while Redux is parsed as standard JS",
+                    ],
+                    correct: 1,
+                    exp: "State managers like Redux or Zustand use selectors (e.g. `useSelector(state => state.user)`) to subscribe to precise pieces of the store. Components only re-render when the selected data changes, bypassing the full-tree re-render issue of Context.",
+                },
+                {
+                    q: "In Redux, what is the role of a 'Store'?",
+                    opts: [
+                        "A database table containing component metadata structures",
+                        "The single source of truth that holds the global state of the application",
+                        "A local storage wrapper that manages cookies",
+                        "An API endpoint builder used to query client parameters",
+                    ],
+                    correct: 1,
+                    exp: "The Redux Store is the centralized container that holds the application's global state tree. It provides helper methods to access state, dispatch actions, and register listeners.",
+                },
+                {
+                    q: "What is an 'Action' in Redux pattern?",
+                    opts: [
+                        "A function that modifies the DOM node styles directly",
+                        "A plain JavaScript object describing *what* happened, containing a mandatory `type` property and optional payload",
+                        "A click event listener bound to buttons",
+                        "An API request sent to the backend server",
+                    ],
+                    correct: 1,
+                    exp: "An action is a plain JS object that represents an event or intention to change the state. It is dispatched to the store and processed by reducers to compute the new state.",
+                },
+                {
+                    q: "Why must Redux reducers be pure functions?",
+                    opts: [
+                        "Otherwise, they cannot communicate with WebSocket connections",
+                        "To ensure predictable state changes and enable features like time-travel debugging by comparing old and new states",
+                        "Because Node.js rejects impure functions at build time",
+                        "To optimize rendering of SVG assets in the DOM",
+                    ],
+                    correct: 1,
+                    exp: "If reducers mutate state directly or contain side effects, state becomes unpredictable, tracking changes is impossible, and selectors will fail to detect updates (since the state object reference would not change).",
+                },
+                {
+                    q: "What is a 'Selector' in state management libraries like Zustand or Redux?",
+                    opts: [
+                        "A CSS selector string used to target HTML nodes",
+                        "A helper function used to query and extract a specific piece of state from the global store, minimizing re-renders",
+                        "An input dropdown that lets users choose theme colors",
+                        "A webpack loader option",
+                    ],
+                    correct: 1,
+                    exp: "Selectors allow components to retrieve specific slices of store data. This is key to performance, as components are only notified to re-render when the specific selected value changes.",
+                },
+                {
+                    q: "How does Zustand manage state updates without wrapping components in Providers?",
+                    opts: [
+                        "It uses a global listener pattern outside of React's render loop, and uses custom hooks to trigger renders selectively on update",
+                        "It injects state variables directly into standard HTML input fields",
+                        "Zustand uses iframe structures to isolate state data",
+                        "It compiles state changes to DOM variables",
+                    ],
+                    correct: 0,
+                    exp: "Zustand stores state in a vanilla JavaScript object outside of React. The hook returned by `create` registers listener callbacks that call React state setters internally when the store changes, triggering renders without requiring context providers.",
+                },
+
+                // Forms, Testing, Styling, and Miscellaneous (141-150)
+                {
+                    q: "What is the recommended way to handle multiple inputs in a single form using useState, without creating separate state hooks for each input?",
+                    opts: [
+                        "Store inputs in a single object state, and update them using computed property names: `setState({ ...prev, [e.target.name]: e.target.value })`",
+                        "Read all input values from the window DOM inputs collection on every click",
+                        "Convert inputs to string variables stored in refs",
+                        "Wrap each input in a separate Redux store dispatcher",
+                    ],
+                    correct: 0,
+                    exp: "By using a single object state and naming your input elements to match your state keys, you can write a single change handler that uses computed property names (`[e.target.name]: e.target.value`) to update the correct state property.",
+                },
+                {
+                    q: "Why is it recommended to use React Testing Library (RTL) over Enzyme in modern React projects?",
+                    opts: [
+                        "RTL is written in WebAssembly and runs faster than Enzyme",
+                        "RTL promotes testing components from the user's perspective (by querying DOM elements, text, and interactions) rather than testing internal implementation details like state and helper functions",
+                        "RTL disables React warnings during test execution",
+                        "Enzyme is not compatible with standard CSS styles",
+                    ],
+                    correct: 1,
+                    exp: "React Testing Library encourages querying elements by accessible roles and text rather than internal component states or props, making tests robust against internal refactoring as long as the user-visible behavior remains identical.",
+                },
+                {
+                    q: "What is the role of `screen.getByRole` in React Testing Library?",
+                    opts: [
+                        "To query elements by their class names in styling files",
+                        "To query elements by their accessibility roles (e.g. `button`, `heading`), ensuring the application is accessible to screen readers",
+                        "To search for database models",
+                        "To return the coordinates of elements on screen",
+                    ],
+                    correct: 1,
+                    exp: "`screen.getByRole` is the preferred query in RTL. It mirrors how screen readers and users perceive elements, ensuring that your elements have correct ARIA accessibility attributes.",
+                },
+                {
+                    q: "Why should you use `userEvent` instead of `fireEvent` in React Testing Library tests when simulating user input?",
+                    opts: [
+                        "`userEvent` runs synchronously, whereas `fireEvent` is asynchronous",
+                        "`userEvent` simulates full browser interactions (e.g. triggering hover, keydown, keyup for a single keystroke), whereas `fireEvent` just dispatches a single mock DOM event",
+                        "`fireEvent` is deprecated in React 19",
+                        "`userEvent` bypasses security checks in Chrome",
+                    ],
+                    correct: 1,
+                    exp: "`userEvent` is built on top of `fireEvent` but models realistic user interactions. For instance, typing a character triggers hover, focus, keydown, keypress, input, keyup, etc., ensuring tests match real-world user scenarios.",
+                },
+                {
+                    q: "What is the purpose of `act()` in React testing utilities?",
+                    opts: [
+                        "To compile the component's JSX to JS before test runs",
+                        "To ensure all updates, renders, and effects associated with a simulated action have fully resolved before assertions are checked",
+                        "To mock HTTP requests sent by fetch APIs",
+                        "To trigger keyboard click events",
+                    ],
+                    correct: 1,
+                    exp: "`act` is a helper that wraps testing steps. It guarantees that all asynchronous state updates, renders, and effects resulting from a test trigger are completed and committed to the DOM before you verify the results.",
+                },
+                {
+                    q: "What is 'CSS Modules' in React development?",
+                    opts: [
+                        "A CSS styling library that operates in WebAssembly workers",
+                        "A CSS file where all class names are scoped locally to the component by default (the build tool generates unique class hashes) to avoid naming collisions",
+                        "An external module that caches styles in IndexedDB",
+                        "A set of inline style objects compiled by the Babel runtime",
+                    ],
+                    correct: 1,
+                    exp: "CSS Modules let you write CSS files where class names are scoped locally. When imported into React components, the build tools (Webpack/Vite) generate unique hashed class names (e.g., `Button_btn__a3f2c`), preventing stylesheet rules from clashing.",
+                },
+                {
+                    q: "What is the key benefit of Styled Components (CSS-in-JS) in React?",
+                    opts: [
+                        "It compiles styles to native Android/iOS interface formats",
+                        "It lets you write CSS directly inside your JavaScript files, binding styles dynamically to the component's props and state",
+                        "It speeds up initial HTML loading times on mobile devices",
+                        "It removes the need to write JSX tags",
+                    ],
+                    correct: 1,
+                    exp: "Styled Components utilize tagged template literals to define styled elements. Because it resides in JavaScript, you can easily alter layout rules dynamically using props: `color: ${props => props.primary ? 'blue' : 'gray'}`.",
+                },
+                {
+                    q: "What is the purpose of the `React.StrictMode` component?",
+                    opts: [
+                        "To block components from running in older versions of Internet Explorer",
+                        "An development-only tool that checks for legacy features, side effects in rendering, and double-invokes lifecycles/effects to help find bugs",
+                        "To enforce strict type declarations on all prop variables",
+                        "To encrypt state variables stored in browser memory",
+                    ],
+                    correct: 1,
+                    exp: "`StrictMode` is a tool for highlighting potential problems in an application. It activates additional checks and warnings in development, such as double-invoking components and effects to help find bugs.",
+                },
+                {
+                    q: "Why does React double-render components and run effects twice in development mode under StrictMode?",
+                    opts: [
+                        "To test the browser's maximum rendering capabilities",
+                        "To help developers detect side-effects in render functions and ensure that effects return proper cleanup functions to prevent memory leaks",
+                        "It is a compiler bug that is removed in production",
+                        "To load assets into the client's cache faster",
+                    ],
+                    correct: 1,
+                    exp: "By rendering components and calling hooks twice, React helps verify that your render code is pure (no side effects) and that your effects clean up after themselves correctly (e.g. canceling subscriptions or clearing intervals).",
+                },
+                {
+                    q: "In React 18/19, how can you import components asynchronously only when they are needed for rendering, without utilizing `React.lazy` directly?",
+                    opts: [
+                        "Using standard dynamic import expressions `import('./MyComp')` with a custom promise-based wrapper or modern meta-framework dynamic loading features",
+                        "By placing script links in index.html dynamically via layout effects",
+                        "React requires all components to be imported statically at the top of files",
+                        "By storing the component in a state variable as a string URL",
+                    ],
+                    correct: 0,
+                    exp: "Modern bundlers and frameworks (like Next.js/Vite) provide high-level wrappers for dynamic imports (such as `next/dynamic` or simple dynamic `import()`), which under the hood leverage `React.lazy` and dynamic import syntax.",
+                },
+            ];
+
+            let selectedTopic = "js";
+
+            function selectTopic(topic) {
+                selectedTopic = topic;
+                document.getElementById("topicJsBtn").classList.toggle("active", topic === "js");
+                document.getElementById("topicReactBtn").classList.toggle("active", topic === "react");
+
+                const title = document.getElementById("welcomeTitle");
+                const desc = document.getElementById("welcomeDesc");
+                const totalQ = document.getElementById("totalQuestionsCount");
+
+                if (topic === "js") {
+                    title.innerHTML = "Vanilla JS &amp; DevTools MCQ Quiz";
+                    desc.textContent =
+                        "Test your knowledge with a randomized quiz across 6 topics: CSS, JavaScript, DOM, Async/API, DevTools, and MutationObserver.";
+                    totalQ.textContent = "300";
+                } else {
+                    title.innerHTML = "React JS MCQ Quiz";
+                    desc.textContent =
+                        "Test your React knowledge, including Hooks, lifecycle, state management, routing, performance, rendering techniques, and React 18/19.";
+                    totalQ.textContent = "150";
+                }
+            }
+
             let currentQIdx = 0,
                 selectedAnswers = {},
                 quizQuestions = [],
@@ -2836,7 +4474,7 @@
 
             function selectSize(n) {
                 QUIZ_SIZE = n;
-                document.querySelectorAll(".size-btn").forEach((btn) => btn.classList.remove("active"));
+                event.target.parentNode.querySelectorAll(".size-btn").forEach((btn) => btn.classList.remove("active"));
                 event.target.classList.add("active");
             }
 
@@ -2849,7 +4487,8 @@
             }
 
             function startQuiz() {
-                quizQuestions = shuffle([...QUESTION_POOL]).slice(0, QUIZ_SIZE);
+                const pool = selectedTopic === "react" ? REACT_QUESTION_POOL : QUESTION_POOL;
+                quizQuestions = shuffle([...pool]).slice(0, QUIZ_SIZE);
                 currentQIdx = 0;
                 selectedAnswers = {};
                 document.getElementById("welcomeScreen").classList.add("hidden");
