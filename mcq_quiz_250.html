@@ -511,6 +511,7 @@
                     <div class="size-options">
                         <button id="topicJsBtn" class="size-btn active" onclick="selectTopic('js')">JS &amp; DevTools</button>
                         <button id="topicReactBtn" class="size-btn" onclick="selectTopic('react')">React JS</button>
+                        <button id="topicTsBtn" class="size-btn" onclick="selectTopic('ts')">TypeScript</button>
                     </div>
                 </div>
                 <div class="size-picker">
@@ -4443,12 +4444,1687 @@
                 },
             ];
 
+            const TS_QUESTION_POOL = [
+              // Core Types & Basics (1-15)
+              {
+                "q": "What is the primary design goal of TypeScript?",
+                "opts": [
+                  "To replace JavaScript in browser compilation and execution entirely",
+                  "To provide a static type-checker for JavaScript at development time, compiling down to clean JavaScript",
+                  "To add multi-threaded execution capabilities directly to V8",
+                  "To encrypt browser javascript code to prevent scraping"
+                ],
+                "correct": 1,
+                "exp": "TypeScript is a typed superset of JavaScript that compiles to plain JavaScript. Its main goal is to provide static type checking to catch errors early during development, without changing how JavaScript runs at runtime."
+              },
+              {
+                "q": "What is the key difference between the types `unknown` and `any` in TypeScript?",
+                "opts": [
+                  "`unknown` is a subtype of all types, while `any` is not",
+                  "`any` allows you to perform any operation or property access without type checks, whereas `unknown` forces you to perform type checking or type assertion before operating on it",
+                  "`unknown` can only hold primitive values, while `any` can hold object references",
+                  "`any` is checked at runtime, while `unknown` is checked at compile-time"
+                ],
+                "correct": 1,
+                "exp": "Both `any` and `unknown` can hold any value. However, `any` effectively disables type checking. `unknown` is type-safe: TypeScript will not allow you to call methods or access properties on an `unknown` variable until you narrow its type (via type guards, assertions, etc.)."
+              },
+              {
+                "q": "What does the `never` type represent in TypeScript?",
+                "opts": [
+                  "A variable that is temporarily unassigned",
+                  "Values that will never occur, such as the return type of a function that always throws an error or has an infinite loop",
+                  "A null or undefined object property",
+                  "A deprecated type alias for `void`"
+                ],
+                "correct": 1,
+                "exp": "The `never` type represents the type of values that never occur. For instance, a function that always throws an exception or never returns (contains an infinite loop) has a return type of `never`. It is also used in conditional types to represent empty states."
+              },
+              {
+                "q": "Which of the following describes the difference between `void` and `never` as function return types?",
+                "opts": [
+                  "`void` means the function returns `undefined` (or nothing explicitly), whereas `never` means the function never reaches its return statement or endpoint",
+                  "`never` means the function returns null, while `void` returns nothing",
+                  "They are identical and can be used interchangeably",
+                  "`void` is used for generator functions, while `never` is for async functions"
+                ],
+                "correct": 0,
+                "exp": "`void` is used for functions that complete execution but do not return a meaningful value (implicitly returning `undefined` in JS). `never` is for functions that never complete execution, such as throwing an error or looping indefinitely."
+              },
+              {
+                "q": "How does TypeScript handle type checking for literal types (e.g., `let x: 'hello'`)?",
+                "opts": [
+                  "It compiles them to string subclasses in JavaScript",
+                  "It restricts the variable to only accept that exact literal value (e.g., the string `'hello'`)",
+                  "It throws a syntax warning suggesting to use string instead",
+                  "It converts the literal to a base64 string at build time"
+                ],
+                "correct": 1,
+                "exp": "TypeScript supports literal types. Declaring `let x: 'hello'` defines a literal type that restricts `x` to only ever contain the exact string `'hello'`, which is useful for union types representing configurations or action types."
+              },
+              {
+                "q": "What happens if you assign a value of type `any` to a variable typed as `number` under strict compilation mode?",
+                "opts": [
+                  "TypeScript throws a compilation error because `any` cannot be assigned to `number`",
+                  "TypeScript allows the assignment because `any` is assignable to almost any type, effectively bypassing type safety",
+                  "TypeScript compiles but runs a runtime check that throws an exception if the value is not a number",
+                  "TypeScript implicitly casts the value to a number using parseFloat"
+                ],
+                "correct": 1,
+                "exp": "`any` is assignable to every type (and every type is assignable to `any`). Assigning a variable of type `any` to a `number` variable succeeds without compilation warnings, which is why excessive use of `any` can compromise type safety."
+              },
+              {
+                "q": "What is type inference in TypeScript?",
+                "opts": [
+                  "The ability of the compiler to automatically determine the type of a variable or function based on its value or initialization, without explicit type annotations",
+                  "Dynamic type-checking of variables at runtime in the browser",
+                  "Explicitly casting a variable to another type using the `as` keyword",
+                  "The conversion of TypeScript interfaces to JavaScript classes"
+                ],
+                "correct": 0,
+                "exp": "Type inference allows TypeScript to guess and assign types to variables based on their initial values, return statements, or contexts (e.g. `let x = 3;` infers `x` is a `number`), reducing the need for redundant type annotations."
+              },
+              {
+                "q": "Which of the following is true of a tuple type in TypeScript (e.g. `let pair: [string, number]`)?",
+                "opts": [
+                  "It defines an array of arbitrary size containing strings and numbers in any order",
+                  "It defines an array of fixed length (in this case 2) where the types and order of elements are strictly defined",
+                  "It compiles into a special JavaScript object class called `Tuple`",
+                  "It can only be populated with read-only properties from an enum"
+                ],
+                "correct": 1,
+                "exp": "A tuple is a TypeScript-specific extension of arrays. It specifies a collection with a fixed number of elements, where each element has a pre-determined type at a specific position (e.g., `pair[0]` must be a string, `pair[1]` must be a number)."
+              },
+              {
+                "q": "Under strict null checks, what happens if you assign `null` to a variable typed as `string`?",
+                "opts": [
+                  "TypeScript allows it, as `null` is a valid string placeholder",
+                  "TypeScript throws a compilation error because `null` is not assignable to `string` unless the type is unioned as `string | null`",
+                  "TypeScript compiles but converts `null` to an empty string `\"\"`",
+                  "TypeScript converts the variable to an object wrapper at runtime"
+                ],
+                "correct": 1,
+                "exp": "With `strictNullChecks: true`, `null` and `undefined` are not assignable to other types. To allow a string variable to be null, you must explicitly declare its type as a union: `let x: string | null = null;`."
+              },
+              {
+                "q": "What is the purpose of the `readonly` modifier in class properties or interfaces?",
+                "opts": [
+                  "It compresses the variable value during compilation",
+                  "It prevents modifications to the property after it is initialized (making it immutable)",
+                  "It restricts the property to be read by only static class methods",
+                  "It caches the property value in the browser's local memory"
+                ],
+                "correct": 1,
+                "exp": "The `readonly` keyword prevents a property from being reassigned after its initial declaration or constructor initialization. Mutating a `readonly` property triggers a TypeScript compile-time error."
+              },
+              {
+                "q": "What is a 'type assertion' (e.g. `let val = someVar as string;`)?",
+                "opts": [
+                  "A runtime coercion check that casts the variable to a different class",
+                  "A way to tell the TypeScript compiler to treat a value as a specific type, overriding its inferred type without doing any runtime conversion",
+                  "An automated unit test assertion verifying the variable's type",
+                  "A mechanism to check if an object implements a specific interface at runtime"
+                ],
+                "correct": 1,
+                "exp": "Type assertions (using `as Type` or `<Type>`) are compile-time directives. They tell the compiler 'trust me, I know what I'm doing, treat this variable as this type.' They do not perform any runtime checks or modifications of the value."
+              },
+              {
+                "q": "Why is the `<Type>` syntax for type assertions discouraged in TSX (TypeScript React) files?",
+                "opts": [
+                  "It consumes too much compiler memory",
+                  "It conflicts with JSX tags, causing syntactic parsing errors",
+                  "It is deprecated in TypeScript 5.0",
+                  "React elements require the `as` keyword for custom tags"
+                ],
+                "correct": 1,
+                "exp": "In TSX files, using `<Type>variable` conflicts with JSX element syntax (e.g. `<div>`). Therefore, in TSX files, only the `as Type` syntax is allowed for type assertions."
+              },
+              {
+                "q": "What is the compile-time result of using the non-null assertion operator `!` (e.g. `user!.name`)?",
+                "opts": [
+                  "TypeScript runs a runtime check to throw an error if `user` is null",
+                  "TypeScript asserts to the compiler that the value is not null or undefined, silencing nullability errors",
+                  "TypeScript automatically initializes `user` to a default object",
+                  "The expression is evaluated as a ternary check returning undefined"
+                ],
+                "correct": 1,
+                "exp": "The non-null assertion operator `!` tells the compiler that the preceding value is definitely not `null` or `undefined`. It is a compile-time assertion and does not generate any runtime checks, meaning it can still crash at runtime if the value actually is null."
+              },
+              {
+                "q": "Which of the following is true about how type annotations affect the generated JavaScript code?",
+                "opts": [
+                  "They are converted to runtime type assertion functions",
+                  "They are completely stripped away during compilation, leaving only valid JavaScript code",
+                  "They are converted to JSDoc comment blocks in the output files",
+                  "They are encoded as JSON schemas at the end of the file"
+                ],
+                "correct": 1,
+                "exp": "TypeScript is fully compiled away (erased). All type annotations, interfaces, type aliases, and type checks are removed during compilation, resulting in clean, standard JavaScript that has no type-checking overhead at runtime."
+              },
+              {
+                "q": "What does the `void` type mean when used as a parameter type in a callback signature?",
+                "opts": [
+                  "The callback must return undefined explicitly",
+                  "The callback is not allowed to return any value",
+                  "The callback's return value will be ignored by the calling code, meaning it can return anything but its value won't be used",
+                  "The callback itself cannot be invoked"
+                ],
+                "correct": 2,
+                "exp": "When a callback type has a return type of `void` (e.g., `cb: () => void`), it indicates that the caller will not do anything with the return value. The callback itself is permitted to return any value (e.g., a number or a boolean), and TypeScript will not prevent this."
+              },
+
+              // Interfaces vs Type Aliases (16-30)
+              {
+                "q": "What is a major difference between Interfaces and Type Aliases in TypeScript?",
+                "opts": [
+                  "Type Aliases support declaration merging, whereas Interfaces do not",
+                  "Interfaces support declaration merging (you can declare the same interface multiple times and they merge), while Type Aliases cannot be redeclared",
+                  "Interfaces can describe primitives, whereas Type Aliases are restricted to objects",
+                  "Type Aliases are compiled into runtime prototype classes, while Interfaces are stripped"
+                ],
+                "correct": 1,
+                "exp": "Interfaces support declaration merging, which is extremely useful for extending third-party libraries or global namespaces. Type aliases cannot be declared more than once in the same scope and do not support merging."
+              },
+              {
+                "q": "How do you combine multiple type definitions in a Type Alias vs. an Interface?",
+                "opts": [
+                  "Type Aliases use `extends`; Interfaces use intersection operators (`&`)",
+                  "Type Aliases use intersection operators (`&`) to combine types; Interfaces use the `extends` keyword",
+                  "Interfaces use declaration indices; Type Aliases use classes",
+                  "Both use the `mix` keyword"
+                ],
+                "correct": 1,
+                "exp": "Interfaces extend other interfaces using the `extends` keyword (e.g., `interface B extends A {}`). Type aliases combine types using intersection operators (e.g., `type C = A & B;`)."
+              },
+              {
+                "q": "Which of the following can a Type Alias describe that an Interface CANNOT?",
+                "opts": [
+                  "An object shape with optional properties",
+                  "Union types, primitive type rename mappings, or tuple types",
+                  "An array of objects with string keys",
+                  "A class constructor signature"
+                ],
+                "correct": 1,
+                "exp": "Type aliases can define unions (e.g. `type Status = 'open' | 'closed'`), intersections, tuples, and map primitive type names (e.g., `type ID = string;`). Interfaces are restricted to describing object shapes and function/class structures."
+              },
+              {
+                "q": "What is 'Declaration Merging' in TypeScript?",
+                "opts": [
+                  "Merging multiple `.ts` files into a single bundle at compile-time",
+                  "The compiler merging two or more distinct declarations with the same name into a single definition (e.g. merging two `interface User` blocks)",
+                  "Importing variables from different modules under a shared namespace",
+                  "Combining class properties with prototype definitions at runtime"
+                ],
+                "correct": 1,
+                "exp": "Declaration merging happens when the compiler merges multiple definitions with the same name in the same namespace. For example, if you declare `interface Window` twice to add custom properties, TypeScript merges them into a single type definition."
+              },
+              {
+                "q": "What happens if two declarations of the same interface define the same property but with different types?",
+                "opts": [
+                  "TypeScript automatically converts the property type to a union of both types",
+                  "TypeScript throws a compilation error because merged properties must have identical types",
+                  "The second interface declaration overrides the first one silently",
+                  "TypeScript compiles but flags the property as `any`"
+                ],
+                "correct": 1,
+                "exp": "In declaration merging, if you declare the same property name in both interfaces, they must be of the identical type. If the types differ, the TypeScript compiler will throw a compilation error."
+              },
+              {
+                "q": "Can a class implement a Type Alias in TypeScript?",
+                "opts": [
+                  "No, classes can only implement interfaces",
+                  "Yes, as long as the Type Alias describes an object shape with statically known members (not a union type)",
+                  "Only if the class is marked as abstract",
+                  "Only if the type alias is exported from a separate namespace"
+                ],
+                "correct": 1,
+                "exp": "A class can implement a type alias (e.g., `class MyClass implements MyType {}`) provided that the type alias represents an object shape. A class cannot implement a type alias that represents a union type."
+              },
+              {
+                "q": "How can you specify index signatures in interfaces (e.g. to allow arbitrary string keys)?",
+                "opts": [
+                  "By adding `allowArbitrary: true` to interface metadata",
+                  "Using the syntax `[key: string]: any;` inside the interface body",
+                  "By extending the built-in `Record` interface",
+                  "Index signatures are only supported in type aliases"
+                ],
+                "correct": 1,
+                "exp": "Index signatures are used to describe objects that can contain arbitrary keys. Writing `[key: string]: string` inside an interface allows properties to be added dynamically with string keys and string values."
+              },
+              {
+                "q": "What is the purpose of the `extends` keyword when used between interfaces?",
+                "opts": [
+                  "It merges the prototypes of their generated JS classes",
+                  "It inherits all properties and methods of the parent interface, checking for compatibility",
+                  "It marks the interface as asynchronous",
+                  "It converts the interface into an abstract class"
+                ],
+                "correct": 1,
+                "exp": "The `extends` keyword allows one interface to inherit all properties and methods of one or more parent interfaces, promoting code reuse and establishing clear type hierarchies."
+              },
+              {
+                "q": "What is the type of a variable defined as an intersection type `A & B`?",
+                "opts": [
+                  "An object containing either properties of A or properties of B",
+                  "An object that contains all properties of A AND all properties of B simultaneously",
+                  "A type that can only accept primitive values from A",
+                  "A type that cancels the checks of both A and B"
+                ],
+                "correct": 1,
+                "exp": "An intersection type `A & B` combines multiple types into one. A value of this type must satisfy all requirements of A and all requirements of B, meaning it contains all properties from both types."
+              },
+              {
+                "q": "What is a union type `A | B`?",
+                "opts": [
+                  "A type representing a value that must contain all properties of A and B",
+                  "A type representing a value that can be either of type A OR of type B",
+                  "A type that converts both objects to key-value lists",
+                  "A type that bypasses compilation type checks"
+                ],
+                "correct": 1,
+                "exp": "A union type `A | B` allows a variable to hold values of either type A or type B. When accessing properties, you can only access properties that are common to both types unless you narrow the type first."
+              },
+              {
+                "q": "Can you declare a union type using interface syntax directly?",
+                "opts": [
+                  "Yes, using the `union` keyword in place of `interface`",
+                  "No, union types must be declared using Type Aliases (`type MyType = A | B;`)",
+                  "Only if the interface is marked as anonymous",
+                  "Yes, by declaring multiple interfaces with the same name"
+                ],
+                "correct": 1,
+                "exp": "Interfaces can only describe object shapes. They cannot express union types directly. You must use a type alias (`type MyUnion = string | number;`) to declare a union."
+              },
+              {
+                "q": "What does an optional property `name?: string` in an interface mean?",
+                "opts": [
+                  "The property is allowed to contain a value of any type",
+                  "The property is optional and can either be a `string` or `undefined` (or omitted entirely)",
+                  "The property is only evaluated on server-side compilation",
+                  "The property must be assigned using type assertions"
+                ],
+                "correct": 1,
+                "exp": "An optional property (declared with `?`) does not need to be present when constructing the object. Its type is implicitly unioned with `undefined` (e.g. `string | undefined`)."
+              },
+              {
+                "q": "What is the difference in how interfaces and type aliases are presented in compiler error messages?",
+                "opts": [
+                  "Type aliases are always hidden from error logs",
+                  "Interfaces are generally printed by name in errors; type aliases were historically expanded into their shapes, though modern TS retains alias names much better",
+                  "Interfaces are printed in binary hex formats",
+                  "There is no difference in error formatting"
+                ],
+                "correct": 1,
+                "exp": "Historically, TypeScript expanded type aliases in error messages, making complex nested types hard to read, while displaying interface names directly. Modern versions of TypeScript retain type alias names in errors, but interfaces are still generally preferred for naming clarity."
+  },
+              {
+                "q": "How can you specify that an interface property can be read but never mutated?",
+                "opts": [
+                  "Mark it as `const` in the interface",
+                  "Use the `readonly` modifier before the property name",
+                  "Wrap the interface in a `Freeze` type alias",
+                  "Declare the property as a getter function returning void"
+                ],
+                "correct": 1,
+                "exp": "Adding the `readonly` modifier before a property inside an interface or type definition ensures the compiler flags any attempt to write to or mutate that property as an error."
+              },
+              {
+                "q": "Can an interface extend a class in TypeScript?",
+                "opts": [
+                  "No, interfaces can only extend other interfaces",
+                  "Yes, an interface can extend a class, inheriting the class's member declarations (but not their implementation)",
+                  "Only if the class does not contain private or protected fields",
+                  "Only in ambient declaration (.d.ts) files"
+                ],
+                "correct": 1,
+                "exp": "In TypeScript, interfaces can extend classes. When they do, they inherit all properties and methods of the class (the type shapes) but not their implementation. If the class has private or protected members, the interface can only be implemented by that class or its subclasses."
+              },
+
+              // Enums (31-45)
+              {
+                "q": "What does a basic numeric enum `enum Colors { Red, Green, Blue }` assign to the values by default?",
+                "opts": [
+                  "Strings matching the names ('Red', 'Green', 'Blue')",
+                  "Autoincrementing integers starting from 0 (Red = 0, Green = 1, Blue = 2)",
+                  "Random hash numbers",
+                  "All values are assigned as null"
+                ],
+                "correct": 1,
+                "exp": "Numeric enums in TypeScript start auto-incrementing from 0 if not explicitly initialized. Thus, `Colors.Red` is 0, `Colors.Green` is 1, and `Colors.Blue` is 2."
+              },
+              {
+                "q": "What is the output in JavaScript of a standard enum compilation (e.g. reverse mapping)?",
+                "opts": [
+                  "It compiles into a standard JSON string",
+                  "It compiles into a double-keyed lookup object supporting both numeric key and string name lookups",
+                  "It compiles into a simple array of string literals",
+                  "It is completely erased from the output JS file"
+                ],
+                "correct": 1,
+                "exp": "Standard numeric enums support reverse mapping. TypeScript compiles them into an object where you can query `Colors[0]` to get `'Red'`, and `Colors.Red` to get `0`."
+              },
+              {
+                "q": "How does a `const enum` differ from a regular `enum` during compilation?",
+                "opts": [
+                  "`const enum` allows updates to values at runtime",
+                  "`const enum` is completely inlined by the compiler (replacing enum references with literal values) and generates zero JavaScript code in the compiled output",
+                  "`const enum` compiles to standard class objects",
+                  "`const enum` can only contain negative integers"
+                ],
+                "correct": 1,
+                "exp": "To avoid the performance/size overhead of helper objects, `const enum` is inlined. TypeScript replaces references to the enum with their corresponding constant literals and does not emit any lookup object in the output JS."
+              },
+              {
+                "q": "Why do string enums NOT support reverse mappings?",
+                "opts": [
+                  "Because strings cannot be keys of JavaScript objects",
+                  "String enums do not generate reverse mappings since their values are strings, meaning they compile to simple key-value pairings",
+                  "Because reverse mappings are restricted to float values",
+                  "It is a bug that is fixed by using the strict flag"
+                ],
+                "correct": 1,
+                "exp": "Reverse mapping is designed to map numbers back to their member names. Since string enum members have string values, reverse mapping is redundant and not generated by TypeScript."
+              },
+              {
+                "q": "What happens if you compile a `const enum` and try to reference its members dynamically using string lookup keys (e.g. `Colors[\"Red\"]`) without preserveConstEnums flag?",
+                "opts": [
+                  "It compiles normally and queries the DOM",
+                  "It throws a compilation error because `const enum` members cannot be accessed dynamically since the lookup object is not emitted",
+                  "It returns undefined at runtime without errors",
+                  "It defaults to returning 0"
+                ],
+                "correct": 1,
+                "exp": "Because `const enum` does not emit an actual object, dynamic lookups like `Colors[keyVar]` are impossible at compile-time and throw errors unless the compiler flag `preserveConstEnums` is enabled."
+              },
+              {
+                "q": "Which of the following is a potential drawback of standard numeric enums regarding type safety?",
+                "opts": [
+                  "They cannot hold integer values larger than 100",
+                  "TypeScript allows arbitrary numbers to be assigned to variables typed as numeric enums, even if those numbers do not correspond to any enum member",
+                  "They throw exceptions if accessed inside loops",
+                  "They make variables read-only automatically"
+                ],
+                "correct": 1,
+                "exp": "Prior to TypeScript 5.0, numeric enums were not fully type-safe: you could assign any arbitrary number to a numeric enum variable. While TypeScript has tightened this up, it remains a historical design quirk compared to strict union string literals."
+              },
+              {
+                "q": "What is an ambient enum?",
+                "opts": [
+                  "An enum declared inside a CSS module",
+                  "An enum declared using the `declare` keyword, describing an enum that already exists in the environment without generating code",
+                  "An enum that adapts its values based on user language settings",
+                  "A type of enum that only contains boolean values"
+                ],
+                "correct": 1,
+                "exp": "Ambient enums are declared using `declare enum`. They tell the compiler about an enum structure that is defined elsewhere (e.g. in a third-party library loaded globally) so that the compiler does not emit code for it."
+              },
+              {
+                "q": "What are union enums in TypeScript?",
+                "opts": [
+                  "Enums that merge with type union structures",
+                  "Enums where each member has its own literal type, meaning the enum itself becomes a union of its members, allowing members to be used as types",
+                  "Enums containing multiple string values in single properties",
+                  "Enums that can be extended using the union operator"
+                ],
+                "correct": 1,
+                "exp": "When enum members have constant values (like literals), they become types themselves. This means you can use an enum member as a type annotation (e.g. `let x: Colors.Red;`) or make calculations based on them."
+              },
+              {
+                "q": "How can you iterate over the keys of a string enum in TypeScript?",
+                "opts": [
+                  "Using `MyEnum.forEach()` directly",
+                  "Using `Object.keys(MyEnum)` to retrieve the array of string keys",
+                  "String enums are not iterable in JavaScript",
+                  "By casting the enum to a tuple"
+                ],
+                "correct": 1,
+                "exp": "Since a string enum compiles down to a plain JavaScript object mapping keys to values, you can retrieve its keys at runtime using standard reflection, such as `Object.keys(MyEnum)`."
+              },
+              {
+                "q": "Can you mix string and numeric values in a single enum definition (heterogeneous enums)?",
+                "opts": [
+                  "No, TypeScript enums must contain values of the same type",
+                  "Yes, but it is generally discouraged as it complicates type checks and reverse mappings",
+                  "Only if the compiler flag `mixedEnums` is enabled",
+                  "Yes, but only if all values are initialized to null"
+                ],
+                "correct": 1,
+                "exp": "TypeScript supports heterogeneous enums containing both strings and numbers, but it is rarely recommended because it breaks consistency and leads to confusing lookup behaviors."
+              },
+              {
+                "q": "What is the key difference between enums and union type literals (e.g., `type Color = 'red' | 'blue'`)?",
+                "opts": [
+                  "Union types emit helper functions in JavaScript",
+                  "Enums exist as runtime objects in JavaScript, whereas union types are entirely compile-time constructs that emit no code",
+                  "Union types are slower during execution",
+                  "Enums can only contain integer values"
+                ],
+                "correct": 1,
+                "exp": "Enums compile to runtime objects (unless they are const enums), which means they consume code bundle space and memory. Union types are purely structural compile-time annotations, generating zero code in the output JS."
+              },
+              {
+                "q": "Under what circumstance would a regular `enum` be preferred over union string literals?",
+                "opts": [
+                  "When you need to perform reverse mappings or inspect enum metadata at runtime",
+                  "When you want to reduce JavaScript bundle sizes",
+                  "When using React hooks",
+                  "When building libraries for Node.js only"
+                ],
+                "correct": 0,
+                "exp": "If you need to access member names dynamically by value, check keys at runtime, or perform reverse lookup mapping, a regular enum is highly suitable since it generates an actual object."
+              },
+              {
+                "q": "What is the value of `Colors.Green` if defined as: `enum Colors { Red = 2, Green, Blue = 5 }`?",
+                "opts": [
+                  "0",
+                  "3",
+                  "4",
+                  "1"
+                ],
+                "correct": 1,
+                "exp": "If a numeric enum member is uninitialized but follows a member with a numeric initializer, it auto-increments from that value. Since `Red` is explicitly set to `2`, `Green` becomes `3`. `Blue` is explicitly set to `5`."
+              },
+              {
+                "q": "Can a constant enum contain computed members (e.g. `const enum E { A = Math.random() }`)?",
+                "opts": [
+                  "Yes, all enums support computed members",
+                  "No, const enums can only contain constant expressions evaluated at compile time; computed values are forbidden",
+                  "Only if strict mode is disabled",
+                  "Only if computed values return integer numbers"
+                ],
+                "correct": 1,
+                "exp": "Because `const enums` must be fully inlined at compile time, their values must be statically determinable. Dynamic expressions (like functions or method calls) cannot be evaluated by the compiler and are illegal in const enums."
+              },
+              {
+                "q": "What is the output of `typeof Colors` for a standard enum in JavaScript?",
+                "opts": [
+                  "\"enum\"",
+                  "\"object\"",
+                  "\"function\"",
+                  "\"undefined\""
+                ],
+                "correct": 1,
+                "exp": "A standard enum compiles to a plain JavaScript object mapping keys to values and vice versa. Therefore, at runtime, `typeof Colors` yields `'object'`."
+              },
+
+              // Generics (46-60)
+              {
+                "q": "What is the main purpose of Generics in TypeScript?",
+                "opts": [
+                  "To bypass type safety checks for complex objects",
+                  "To create reusable, type-safe components or functions that work with a variety of types rather than a single concrete type",
+                  "To compile JavaScript code to native assembly faster",
+                  "To convert class declarations to interfaces automatically"
+                ],
+                "correct": 1,
+                "exp": "Generics provide a way to write functions, interfaces, or classes that accept type parameters. This allows you to capture user-provided types and enforce type consistency (e.g., ensuring an array helper returns the same type that was put in)."
+              },
+              {
+                "q": "What does the syntax `<T>` represent in a function declaration (e.g. `function identity<T>(arg: T): T`)?",
+                "opts": [
+                  "A template layout string definition",
+                  "A type parameter placeholder that is captured when the function is called and used to enforce type safety",
+                  "A syntax marker indicating an asynchronous execution pattern",
+                  "A compile-time reference to HTML template tags"
+                ],
+                "correct": 1,
+                "exp": "`<T>` introduces a type variable (or parameter) named `T`. When the function is called, `T` gets bound to the actual type of the argument, ensuring that the return value's type matches the argument's type."
+              },
+              {
+                "q": "How can you restrict a generic type parameter `T` to only accept types that have a `.length` property?",
+                "opts": [
+                  "Use constraints: `<T extends { length: number }>`",
+                  "Use unions: `<T | length>`",
+                  "Add validation: `<T implements length>`",
+                  "TypeScript generics cannot be constrained"
+                ],
+                "correct": 0,
+                "exp": "You can constrain generic types using the `extends` keyword. Writing `T extends { length: number }` tells the compiler that the type argument `T` must possess a `length` property that returns a number."
+              },
+              {
+                "q": "What is the difference between `Array<T>` and `T[]` in TypeScript?",
+                "opts": [
+                  "`Array<T>` is slower during execution",
+                  "They are syntactically and semantically identical ways to declare array types",
+                  "`T[]` only works with primitive types",
+                  "`Array<T>` is compiled to object arrays, while `T[]` compiles to tuples"
+                ],
+                "correct": 1,
+                "exp": "`T[]` is simple shorthand syntax for generic type `Array<T>`. They behave identically during type compilation and generate identical JavaScript arrays."
+              },
+              {
+                "q": "What is generic type parameter inference?",
+                "opts": [
+                  "The compiler throwing errors if generic arguments aren't specified",
+                  "The compiler automatically determining the generic type arguments based on the arguments passed to the function, without requiring explicit type parameters (e.g., calling `identity(5)` infers `T` as `number`)",
+                  "Casting generic variables inside constructor blocks",
+                  "Resolving generic variables as any"
+                ],
+                "correct": 1,
+                "exp": "TypeScript is smart enough to infer the type parameters of generics based on the types of the values passed as arguments, so you rarely need to write `identity<number>(5)` explicitly; writing `identity(5)` is sufficient."
+              },
+              {
+                "q": "How do you specify a default type for a generic type parameter (e.g., if no type is explicitly passed or inferred)?",
+                "opts": [
+                  "Using the assignment operator: `<T = string>`",
+                  "Using the extends keyword: `<T extends string>`",
+                  "Adding a default statement: `<T default string>`",
+                  "Generics cannot have default types"
+                ],
+                "correct": 0,
+                "exp": "You can declare default types for generic parameters using the `=` operator (e.g., `interface Container<T = string> {}`). If a caller doesn't specify `T` and the compiler cannot infer it, `T` defaults to `string`."
+              },
+              {
+                "q": "Why can static class properties NOT reference class-level generic type parameters?",
+                "opts": [
+                  "Because static properties are private by default",
+                  "Because static members belong to the class constructor rather than instance instances; they are shared across instances, meaning they cannot access instance-specific type parameters",
+                  "Static properties are evaluated in separate compiler phases",
+                  "It is a runtime limitation of Javascript prototypes"
+                ],
+                "correct": 1,
+                "exp": "Class-level generics belong to the instantiated object. Since static properties and methods belong directly to the constructor function (not the instances) and are shared, they cannot access instance-level generic parameters. Static methods can, however, define their own method-level generics."
+              },
+              {
+                "q": "What is the type helper representation of a generic type constraint `keyof T`?",
+                "opts": [
+                  "An array containing all values of object T",
+                  "A union of the string/numeric literal keys of object type T",
+                  "A boolean checking if a key exists in T",
+                  "A compilation reference to the constructor keys"
+                ],
+                "correct": 1,
+                "exp": "The `keyof` operator yields the index signature or property keys of a type. For instance, if `type User = { id: number; name: string }`, then `keyof User` is the union type `'id' | 'name'`."
+              },
+              {
+                "q": "Scenario: You write `function getProperty<T, K extends keyof T>(obj: T, key: K)`. What does `K extends keyof T` guarantee?",
+                "opts": [
+                  "It guarantees `key` is a string value",
+                  "It guarantees that `key` is a valid property key of the object type `T`, preventing typos and invalid property lookups",
+                  "It makes the lookup operation asynchronous",
+                  "It converts the returned value into type T"
+                ],
+                "correct": 1,
+                "exp": "This is a common TypeScript pattern. Constraining `K extends keyof T` guarantees that the compiler will throw an error if a developer tries to fetch a property key that is not defined on the object type `T`."
+              },
+              {
+                "q": "Can you declare a generic type parameter that extends another generic type parameter in the same signature (e.g. `<T, U extends T>`)?",
+                "opts": [
+                  "No, generic parameters cannot reference each other",
+                  "Yes, generic parameters can be constrained by other generic parameters in the same declaration",
+                  "Only if they are wrapped in an interface",
+                  "Only if strict mode is disabled"
+                ],
+                "correct": 1,
+                "exp": "Generic type parameters are allowed to reference sibling parameters in the same signature. This enables patterns like passing an object and a subset type of that object."
+              },
+              {
+                "q": "How does `ReturnType<T>` utility type use generics under the hood?",
+                "opts": [
+                  "It creates a new class instance of T",
+                  "It uses conditional types and the `infer` keyword to extract the return type of a function type T",
+                  "It runs the function T and checks its type at runtime",
+                  "It forces the function T to return a promise"
+                ],
+                "correct": 1,
+                "exp": "The `ReturnType<T>` utility type utilizes generic conditional types: `type ReturnType<T extends (...args: any) => any> = T extends (...args: any) => infer R ? R : any;`. The `infer` keyword extracts the function's return type dynamically."
+              },
+              {
+                "q": "What happens if you instantiate a generic class without specifying its type argument, and the constructor has no arguments to infer the type from?",
+                "opts": [
+                  "TypeScript throws a fatal compiler syntax error",
+                  "TypeScript defaults the type parameter to `unknown` (or the default generic type if specified, or `any` depending on configurations)",
+                  "TypeScript generates a random type at runtime",
+                  "The class becomes an interface"
+                ],
+                "correct": 1,
+                "exp": "If TypeScript has no context or arguments from which to infer a generic type parameter, it defaults the parameter to `unknown` (or `any` in older versions) unless a generic default is explicitly declared."
+              },
+              {
+                "q": "Can an interface be generic?",
+                "opts": [
+                  "No, only classes and functions can be generic",
+                  "Yes, interfaces can take type parameters (e.g. `interface ApiResponse<Data> { data: Data; }`)",
+                  "Only if the interface is merged with a class",
+                  "Only if all its properties are optional"
+                ],
+                "correct": 1,
+                "exp": "Interfaces can take type parameters. Generic interfaces are highly useful for describing reusable data shapes like API responses, lists, or state structures."
+              },
+              {
+                "q": "What is a generic parameter constraint?",
+                "opts": [
+                  "A rule that limits the visibility of generic variables",
+                  "A way to limit the types that can be passed to a generic parameter using the `extends` keyword",
+                  "A compiler optimizer flag",
+                  "A security sandbox rule for generic expressions"
+                ],
+                "correct": 1,
+                "exp": "Generic constraints (using `extends`) limit the types that a caller can provide for a generic parameter, ensuring the generic code can safely rely on certain properties or methods of that base type."
+              },
+              {
+                "q": "Why is the syntax `class MyClass<T> { static prop: T; }` invalid?",
+                "opts": [
+                  "Static properties must be initialized with string values",
+                  "Generics belong to instance creation, whereas static properties belong to the class constructor itself, which has no access to instance-specific type parameters",
+                  "Static properties are read-only by default",
+                  "Classes cannot be generic"
+                ],
+                "correct": 1,
+                "exp": "A class constructor holds static properties. Instance generic types are not available on static members since they apply to specific object instantiations. Thus, static properties cannot use class-level generic types."
+              },
+
+              // Advanced Generics & Structural Typing (61-65)
+              {
+                "q": "What does structural typing mean in TypeScript?",
+                "opts": [
+                  "Types are evaluated exclusively using their user-defined names",
+                  "TypeScript compares shapes rather than explicit type names: if two types possess compatible property declarations, they are treated as compatible",
+                  "It converts JS objects to XML structures during execution",
+                  "It requires all variables to reside in static classes"
+                ],
+                "correct": 1,
+                "exp": "TypeScript's type system is structural (duck typed). If two objects have the same properties with compatible types, they are considered compatible, regardless of whether they share the same class or interface name."
+              },
+              {
+                "q": "How does structural typing apply to function parameters (e.g., passing an object with extra properties)?",
+                "opts": [
+                  "It throws a compilation check warning of parameter complexity",
+                  "It allows passing objects with extra properties, as long as they satisfy the required properties of the parameter type description",
+                  "It automatically strips the extra fields at runtime",
+                  "It makes the function run on a separate browser thread"
+                ],
+                "correct": 1,
+                "exp": "Under structural typing, an object is compatible with a type if it has *at least* the properties of that type. Therefore, passing an object with additional properties to a function is allowed, as long as the required properties are present."
+              },
+              {
+                "q": "What does a readonly index signature `readonly [index: number]: T` enforce on arrays/objects?",
+                "opts": [
+                  "It prevents elements from being read from the array",
+                  "It prevents modifying, adding, or deleting items from the array using index access operations",
+                  "It caches the array indices in local storage",
+                  "It restricts indices to strings only"
+                ],
+                "correct": 1,
+                "exp": "A readonly index signature restricts modification of elements by index. You can read the elements, but attempting to write `arr[0] = value` or use modifying methods causes a compile-time check failure."
+              },
+              {
+                "q": "Can a generic type constraint reference other parameters declared *after* it in the same list?",
+                "opts": [
+                  "Yes, generic parameters can reference parameters declared in any order",
+                  "No, generic parameters can only reference type parameters declared before them in the generic parameter list",
+                  "Only if they extend the `any` type",
+                  "Only in abstract class declarations"
+                ],
+                "correct": 1,
+                "exp": "TypeScript resolves generic parameters sequentially. A generic parameter can only refer to parameters declared to its left (before it) in the parameter list. Writing `<T extends U, U>` is invalid."
+              },
+              {
+                "q": "What is the benefit of using `unknown` over `any` for generic utility function fallbacks?",
+                "opts": [
+                  "`unknown` is faster to compile",
+                  "`unknown` preserves type safety by forcing users to narrow or assert the type before calling methods, whereas `any` disables all checks",
+                  "`unknown` can only hold primitive types",
+                  "There is no difference in type checks"
+                ],
+                "correct": 1,
+                "exp": "`unknown` is the type-safe counterpart of `any`. It accepts any value, but unlike `any`, it prevents operations on the value until it is narrowed, ensuring compile-time safety in generic defaults."
+              },
+
+              // Classes & OOP (66-80)
+              {
+                "q": "What are parameter properties in TypeScript classes?",
+                "opts": [
+                  "Properties defined in XML metadata files",
+                  "A shorthand syntax that allows you to declare and initialize a class property directly inside the constructor arguments by prefixing it with an access modifier (like `public` or `private`)",
+                  "Properties passed as object templates during runtime execution",
+                  "A legacy class validation method"
+                ],
+                "correct": 1,
+                "exp": "Parameter properties let you combine parameter declaration and property assignment into one place. Writing `constructor(private name: string) {}` automatically declares a private property `name` and assigns the incoming argument to it."
+              },
+              {
+                "q": "What is the difference between `private` and `protected` access modifiers in TypeScript classes?",
+                "opts": [
+                  "`private` is accessible inside subclasses; `protected` is not",
+                  "`private` members are only accessible within the class they are defined; `protected` members are also accessible within subclasses of that class",
+                  "`private` is compiled to JS private fields (`#`); `protected` is ignored",
+                  "There is no difference; they compile to identical closures"
+                ],
+                "correct": 1,
+                "exp": "Both modifiers restrict access from outside the class. However, `private` properties are strictly inaccessible to child classes (subclasses), whereas `protected` properties can be accessed and overridden by subclasses."
+              },
+              {
+                "q": "What happens to TypeScript access modifiers (e.g. `public`, `private`, `protected`) in the compiled JavaScript output?",
+                "opts": [
+                  "They are converted to weakmap closures to enforce privacy",
+                  "They are completely stripped during compilation, meaning all properties become public in the generated JavaScript",
+                  "They are replaced with standard JavaScript private field syntax (`#`)",
+                  "They are stored in a metadata object on the constructor"
+                ],
+                "correct": 1,
+                "exp": "Access modifiers are a compile-time feature in TypeScript. They are completely erased during compilation, and properties are emitted as standard JS properties (which are public). If you want true runtime privacy, use standard ES2020 private fields (`#propertyName`)."
+              },
+              {
+                "q": "What is an abstract class in TypeScript?",
+                "opts": [
+                  "A class that cannot contain any method implementations",
+                  "A base class that cannot be instantiated directly and must be extended by subclasses, often containing abstract methods that child classes must implement",
+                  "A class compiled to interfaces directly",
+                  "A class that cannot be extended"
+                ],
+                "correct": 1,
+                "exp": "Abstract classes serve as blueprints. They cannot be instantiated with `new`. Subclasses must extend them. Abstract methods declared inside them contain no implementation, forcing subclasses to provide it."
+              },
+              {
+                "q": "What is the difference between a class implementing an interface vs. extending an abstract class?",
+                "opts": [
+                  "A class can only implement one interface, but extend multiple abstract classes",
+                  "Implementing an interface only checks property shapes; extending an abstract class sets up prototype inheritance and can inherit method implementations",
+                  "Extending an abstract class does not allow method overrides",
+                  "There is no functional difference"
+                ],
+                "correct": 1,
+                "exp": "A class can implement multiple interfaces (pure type templates with no code). It can only extend one abstract class, which can contain real code, base constructors, and property initializations that subclass instances inherit."
+              },
+              {
+                "q": "How can you specify that a class constructor argument should be a readonly property of the class?",
+                "opts": [
+                  "Declare the parameter with `readonly` modifier in the constructor arguments (e.g. `constructor(readonly name: string)`)",
+                  "Assign it inside a static constructor block",
+                  "Add `@readonly` decorator on the constructor",
+                  "This is not supported; you must declare it outside the constructor"
+                ],
+                "correct": 0,
+                "exp": "TypeScript supports parameter properties with `readonly`. Writing `constructor(readonly name: string) {}` defines a read-only property `name` that is initialized from the constructor argument."
+              },
+              {
+                "q": "What is the purpose of the `override` keyword introduced in TypeScript 4.3?",
+                "opts": [
+                  "To replace standard methods in third-party libraries globally",
+                  "To explicitly indicate that a subclass method is intended to override a base class method, preventing errors if the base method signature changes",
+                  "To load methods into a different execution context",
+                  "To bypass private access restrictions in subclasses"
+                ],
+                "correct": 1,
+                "exp": "The `override` modifier ensures that a method in a subclass overrides a matching method in the parent class. If the parent class doesn't have that method, the compiler flags it, helping catch signature mismatches or typos during refactoring."
+              },
+              {
+                "q": "What is the difference between TypeScript's `private` keyword and JavaScript's `#` private fields?",
+                "opts": [
+                  "`private` enforces runtime isolation; `#` is only checked by compiler",
+                  "`private` is only compile-time checked (erased to public in output); `#` is enforced at runtime by the JS engine itself, making properties truly private",
+                  "They are identical and compile to the same output",
+                  "`#` is only supported in class constructors"
+                ],
+                "correct": 1,
+                "exp": "TypeScript's `private` modifier is compile-time only and stripped. JavaScript private fields `#` are built into the language runtime; the browser's engine restricts access to `#` properties from outside the class instance."
+              },
+              {
+                "q": "How do you declare a static block in a class, and when does it execute?",
+                "opts": [
+                  "Using `static constructor()`; it executes on every instantiation",
+                  "Using `static { ... }`; it executes once when the class is loaded by the JavaScript engine",
+                  "Using `static init()`; you must call it manually",
+                  "TypeScript does not support static blocks"
+                ],
+                "correct": 1,
+                "exp": "TypeScript (and ES2022) supports static initialization blocks using the syntax `static { ... }`. They run once when the class is first defined, allowing complex static property initialization with access to private fields."
+              },
+              {
+                "q": "What is the difference between a class type and an interface describing a class?",
+                "opts": [
+                  "Interfaces cannot describe class constructor signatures",
+                  "A class type represents the instance type of the class; an interface describing the class construct signature represents the class constructor function itself (the static side)",
+                  "Class types are erased, whereas interfaces remain in JavaScript output",
+                  "There is no difference"
+                ],
+                "correct": 1,
+                "exp": "A class has two types: the instance side (what an instance of the class looks like, which is the class type) and the static side (what the constructor function looks like, which can be defined by an interface containing a `new` construct signature)."
+              },
+              {
+                "q": "How can you implement a singleton pattern using TypeScript classes?",
+                "opts": [
+                  "Make the constructor `private`, and provide a static method that returns a cached class instance",
+                  "Mark the class as abstract and inherit from it",
+                  "Decorate the class with `@singleton`",
+                  "Singleton pattern is not possible in compiled TypeScript"
+                ],
+                "correct": 0,
+                "exp": "By declaring a private constructor (`private constructor() {}`), you prevent other files from instantiating the class using `new`. You then provide a static method `getInstance()` that instantiates it once and returns it."
+              },
+              {
+                "q": "What is the role of `super()` in a subclass constructor?",
+                "opts": [
+                  "To call the parent class's static initializer blocks",
+                  "To invoke the constructor of the parent class; it must be called before accessing `this` in the subclass constructor",
+                  "To load the subclass methods into the global prototype chain",
+                  "To prevent parent variables from being modified"
+                ],
+                "correct": 1,
+                "exp": "In JavaScript and TypeScript inheritance, you must call `super()` in the constructor of a derived class before using `this`. This executes the parent class constructor and sets up the instance object."
+              },
+              {
+                "q": "What does a `protected` constructor in a class prevent?",
+                "opts": [
+                  "The class from being extended by subclasses",
+                  "The class from being instantiated directly outside of subclass definitions (meaning it can only be instantiated via derived classes)",
+                  "The class from containing static properties",
+                  "Subclasses from accessing parent properties"
+                ],
+                "correct": 1,
+                "exp": "If a class constructor is marked as `protected`, the class cannot be instantiated using `new ClassName` in regular code. It can, however, be extended by subclasses, and subclass constructors can call it via `super()`."
+              },
+              {
+                "q": "Can you declare static methods in interfaces?",
+                "opts": [
+                  "Yes, using the `static` keyword in the interface",
+                  "No, interfaces describe instance structures; static properties belong to the constructor function itself and cannot be part of standard interfaces directly",
+                  "Only in strict mode",
+                  "Only in ambient modules"
+                ],
+                "correct": 1,
+                "exp": "Interfaces describe instance shapes. Static members belong to the class constructor. To describe static methods of a class, you define a separate construct signature interface representing the class constructor itself."
+              },
+              {
+                "q": "What does the `implements` clause in a class declaration do?",
+                "opts": [
+                  "It inherits implementations of all methods from the interface",
+                  "It forces the class to conform to the contract defined by the interface, checking that it implements all required properties and methods",
+                  "It dynamically downloads the interface schema from web URLs",
+                  "It compiles the class to standard HTML templates"
+                ],
+                "correct": 1,
+                "exp": "The `implements` clause is a compile-time check. It verifies that the class conforms to the specified interface shape. It does not inherit or add any implementations; you must define the methods and properties in the class yourself."
+              },
+
+              // Advanced Types & Type Guards (81-95)
+              {
+                "q": "What is a 'User-Defined Type Guard' in TypeScript?",
+                "opts": [
+                  "A database constraint validated via TS code",
+                  "A function that returns a type predicate, such as `parameterName is Type`, allowing you to narrow down types conditionally",
+                  "An automated unit test asserting type values in execution",
+                  "A security wrapper restricting access to variables"
+                ],
+                "correct": 1,
+                "exp": "A user-defined type guard is a function whose return type is a type predicate (e.g. `pet is Fish`). If the function returns `true`, TypeScript narrows the type of the argument variable within the matching block."
+              },
+              {
+                "q": "Which of the following is the correct syntax for a type predicate return type?",
+                "opts": [
+                  "`arg is string`",
+                  "`typeof arg === 'string'`",
+                  "`arg instanceof string`",
+                  "`arg as string`"
+                ],
+                "correct": 0,
+                "exp": "Type predicates use the syntax `parameterName is Type` as their return type annotation (e.g., `function isString(x: any): x is string { return typeof x === 'string'; }`)."
+              },
+              {
+                "q": "How does `typeof` act as a type guard in TypeScript?",
+                "opts": [
+                  "It queries the types from ambient declarations",
+                  "TypeScript understands standard JS `typeof` expressions (e.g. `typeof val === 'string'`) and automatically narrows types inside the corresponding conditional branches",
+                  "It compiles variables into string hashes for lookup",
+                  "It triggers compilation warnings if type is unsafe"
+                ],
+                "correct": 1,
+                "exp": "TypeScript recognizes JavaScript's native `typeof` checks for primitive types (`'string'`, `'number'`, `'boolean'`, `'symbol'`, `'undefined'`, `'object'`, `'function'`) and narrows the type in the `if` block."
+              },
+              {
+                "q": "How does `instanceof` act as a type guard?",
+                "opts": [
+                  "It checks the type name strings",
+                  "It checks if an object constructor prototype chain matches a class, allowing TypeScript to narrow the variable type to that class inside the branch",
+                  "It converts interfaces into runtime classes",
+                  "It is a legacy operator disabled in strict mode"
+                ],
+                "correct": 1,
+                "exp": "The `instanceof` type guard checks prototypes at runtime. TypeScript utilizes this check to narrow the variable's type to the specific class within the matching block."
+              },
+              {
+                "q": "What is a 'discriminated union' (or tagged union) pattern in TypeScript?",
+                "opts": [
+                  "A union type of classes containing the same methods",
+                  "A union of objects that each possess a common literal property (the 'tag' or 'discriminant') used to distinguish between the types",
+                  "An enum that restricts object properties",
+                  "A type assertion bypassing strict checking"
+                ],
+                "correct": 1,
+                "exp": "Discriminated unions use a common literal property (e.g. `type: 'success' | 'error'`). By checking this property in a `switch` or `if` statement, TypeScript narrows the union type to the specific object type matching that literal value."
+              },
+              {
+                "q": "What is the purpose of the `in` operator when used as a type guard?",
+                "opts": [
+                  "To loop over keys of objects inside type aliases",
+                  "To check if a specific property exists on an object, which TypeScript uses to narrow down union types containing that property",
+                  "To import classes from other namespaces",
+                  "To check if a value is contained in an array list"
+                ],
+                "correct": 1,
+                "exp": "The `in` operator (e.g. `'swim' in animal`) checks for property presence at runtime. TypeScript recognizes this and narrows the type to only those union members that possess that property."
+              },
+              {
+                "q": "What does the `keyof` operator yield when applied to an object type?",
+                "opts": [
+                  "An array of object property values",
+                  "A union type of all string/numeric literal keys of that object type",
+                  "A string representing the name of the class",
+                  "The value of the index property of the object"
+                ],
+                "correct": 1,
+                "exp": "`keyof` returns a union of the keys of an object. If `type Point = { x: number; y: number }`, then `keyof Point` is `'x' | 'y'`."
+              },
+              {
+                "q": "What does the `typeof` operator do when used in a type context in TypeScript (e.g., `let x: typeof someVar`)?",
+                "opts": [
+                  "It returns a string representing the JS type of the variable at runtime",
+                  "It extracts and represents the TypeScript type of that specific variable for type annotation purposes at compile-time",
+                  "It converts the variable to an object class definition",
+                  "It is invalid; `typeof` can only be used in expression code"
+                ],
+                "correct": 1,
+                "exp": "In a type context (e.g., `type MyType = typeof variable;`), `typeof` retrieves the compile-time type of the variable, allowing you to copy or reuse the type of an existing object or function without redefining it."
+              },
+              {
+                "q": "What is an indexed access type in TypeScript (e.g. `type KeyType = User[\"id\"]`)?",
+                "opts": [
+                  "A type representing array indices",
+                  "A type lookup mechanism that retrieves the type of a specific property from another type",
+                  "A compilation option for database indexes",
+                  "A syntax to declare dynamic array sizes"
+                ],
+                "correct": 1,
+                "exp": "Indexed access types (or lookup types) allow looking up the type of a specific property: `User['id']` retrieves the type of the `id` property on the `User` type."
+              },
+              {
+                "q": "How does TypeScript's excess property checking work when passing object literals to functions?",
+                "opts": [
+                  "It ignores any additional properties not declared in the parameter type",
+                  "It throws a compilation error if an object literal contains properties that are not specified in the target type, unless the object is assigned to an intermediate variable first",
+                  "It strips the extra properties from the object at runtime",
+                  "It converts extra properties into array items"
+                ],
+                "correct": 1,
+                "exp": "Excess property checks trigger when you assign an object literal directly or pass it to a function. If the literal contains properties not present in the type, it's flagged as an error. If you pass an intermediate variable, this check is bypassed (only regular assignability compatibility checks apply)."
+              },
+              {
+                "q": "What is the result of applying the intersection operator `&` between a primitive type and an object type (e.g., `string & { brand: string }`)?",
+                "opts": [
+                  "It throws an immediate compilation syntax error",
+                  "It creates a branded type (nominal type pattern), allowing you to restrict standard string variables from being assigned to this specific nominal type without an assertion",
+                  "It compiles to a class prototype in JavaScript output",
+                  "It converts the object to a string value"
+                ],
+                "correct": 1,
+                "exp": "Intersecting a primitive type with an object type creates a 'branded' (or nominal) type. Although it behaves like a string at runtime, TypeScript will prevent assignability from plain strings without explicit type assertions, which is highly useful for validating IDs or currencies."
+              },
+              {
+                "q": "What is type narrowing in TypeScript?",
+                "opts": [
+                  "Removing compiler configuration flags",
+                  "The process of refining a variable's type from a broader type (like a union) to a more specific type using conditional branches, checks, or guards",
+                  "Compressing variable values to save space",
+                  "Casting all variables to the `never` type"
+                ],
+                "correct": 1,
+                "exp": "Narrowing narrows a broad type (like `string | number`) to a specific type (`string` or `number`). It occurs automatically when checking `typeof`, `instanceof`, or using custom type guards."
+              },
+              {
+                "q": "What is exhaustiveness checking in TypeScript discriminated unions?",
+                "opts": [
+                  "Validating that a database has index records for all properties",
+                  "Using the `never` type in a default case of a switch block to ensure at compile-time that all possible union members are handled, triggering an error if a member is missing",
+                  "Running recursive type check tests until the compiler runs out of memory",
+                  "Converting enums to union types"
+                ],
+                "correct": 1,
+                "exp": "Exhaustiveness checking ensures you handle every type of a discriminated union. By assigning the default case variable to a `never` type, the compiler throws an error if any member of the union is unhandled, making switch statements highly robust during refactoring."
+              },
+              {
+                "q": "What does the `as const` assertion (const assertion) do to an object literal?",
+                "opts": [
+                  "It converts the object to an ES6 Map class",
+                  "It makes all properties of the object `readonly` recursively, and narrows literal types from their wide types (e.g. string becomes literal 'value')",
+                  "It registers the object in the browser window context",
+                  "It compiles the object as a global const variable"
+                ],
+                "correct": 1,
+                "exp": "The `as const` assertion tells the compiler to treat the object as completely read-only. It freezes literal values (preventing string from widening to string, and array from widening to array), producing compile-time immutability."
+              },
+              {
+                "q": "What is the difference between `any` and `unknown` regarding property access?",
+                "opts": [
+                  "`unknown` allows property access without checks; `any` does not",
+                  "`any` allows accessing any properties or methods directly; `unknown` prohibits any property access or method invocation until the type is narrowed first",
+                  "They are identical and allow standard property access",
+                  "Both throw compiler warnings in strict mode"
+                ],
+                "correct": 1,
+                "exp": "`any` disables all type-checks, so you can access any property. `unknown` is safe: you must narrow or assert its type first (e.g., checking if it is an object containing the key) before accessing properties, keeping the code safe."
+              },
+
+              // Nominal vs Structural & Type Guards (96-100)
+              {
+                "q": "What is the key difference between nominal typing and structural typing?",
+                "opts": [
+                  "Nominal typing is resolved at runtime; structural is at compile-time",
+                  "Nominal typing compares type names/declarations explicitly; structural typing compares type shapes and signatures",
+                  "Nominal typing only works with classes; structural only works with interfaces",
+                  "There is no difference"
+                ],
+                "correct": 1,
+                "exp": "Nominal typing systems (like Java or C#) determine type equivalence based on explicit type declarations and names. Structural typing systems (like TypeScript) evaluate compatibility based on the structure and contents of the types."
+              },
+              {
+                "q": "How does TypeScript narrow the type inside the `else` block of `if (typeof x === 'string')` if `x` was union `string | number`?",
+                "opts": [
+                  "It leaves the type as `string | number` in the else block",
+                  "It automatically narrows `x` to `number` in the else block using control flow analysis",
+                  "It throws a warning suggesting to add another if statement",
+                  "It sets `x` to `never`"
+                ],
+                "correct": 1,
+                "exp": "TypeScript uses control flow analysis to narrow types. Since `x` is `string | number`, if the check `typeof x === 'string'` is false, the only remaining type in the `else` block is `number`. TypeScript automatically refines it."
+              },
+              {
+                "q": "What does the operator `??` (Nullish Coalescing) resolve compared to `||`?",
+                "opts": [
+                  "`??` checks for any falsy value, whereas `||` only checks for empty strings",
+                  "`??` evaluates to the right-hand operand only if the left-hand is `null` or `undefined`; `||` evaluates to it for *any* falsy value (like `0`, `false`, `\"\"`)",
+                  "They are identical operators",
+                  "`??` is a compile-time operator, whereas `||` is a runtime operator"
+                ],
+                "correct": 1,
+                "exp": "The nullish coalescing operator `??` is a logical operator that returns its right-hand side operand when its left-hand side operand is `null` or `undefined`. Unlike `||`, it does not trigger for other falsy values such as `0`, `false`, or `\"\"`."
+              },
+              {
+                "q": "What is the type of variable `y` in `let x = { a: 1 }; let y = x.a;` by default type inference?",
+                "opts": [
+                  "The literal type `1`",
+                  "The broad type `number`",
+                  "The type `any`",
+                  "The type `Object`"
+                ],
+                "correct": 1,
+                "exp": "By default, TypeScript widens literal types when inferring properties on mutable objects. Since `x` is mutable and its property `a` can be changed to any number, the type of `y = x.a` is inferred as `number` rather than literal `1`."
+              },
+              {
+                "q": "What does the type helper `Parameters<typeof myFunction>` yield?",
+                "opts": [
+                  "The return type of `myFunction`",
+                  "A tuple type representing the parameter types of `myFunction`",
+                  "An array of string parameter names",
+                  "A compile error"
+                ],
+                "correct": 1,
+                "exp": "By combining `Parameters<T>` with `typeof`, you extract the types of the arguments accepted by the function. E.g., `Parameters<typeof myFn>` returns a tuple type containing the parameter types."
+              },
+
+              // Utility Types (101-115)
+              {
+                "q": "What does the `Partial<T>` utility type do?",
+                "opts": [
+                  "It makes all properties of type T optional",
+                  "It makes all properties of type T required",
+                  "It removes the first half of the properties from type T",
+                  "It converts all properties to null"
+                ],
+                "correct": 0,
+                "exp": "`Partial<T>` maps over all properties of `T` and appends the `?` modifier, making every property of the type optional (e.g., useful for updates/patches)."
+              },
+              {
+                "q": "What does the `Required<T>` utility type do?",
+                "opts": [
+                  "It makes all properties of type T optional",
+                  "It removes the optional modifier `?` from all properties of T, making every property mandatory",
+                  "It throws compile errors if values are unassigned",
+                  "It converts all properties to readonly"
+                ],
+                "correct": 1,
+                "exp": "`Required<T>` is the inverse of `Partial<T>`. It removes the `?` optional modifier from all properties of `T`, making every property mandatory."
+              },
+              {
+                "q": "What is the purpose of the `Readonly<T>` utility type?",
+                "opts": [
+                  "It hides all properties from autocompletion",
+                  "It makes all properties of T `readonly`, preventing their values from being reassigned",
+                  "It caches the object values in local storage",
+                  "It is a runtime modifier preventing mutations in JS"
+                ],
+                "correct": 1,
+                "exp": "`Readonly<T>` adds the `readonly` modifier to all properties of `T` at compile time, meaning any attempt to reassign properties of the object triggers a type error."
+              },
+              {
+                "q": "What does the `Record<Keys, Type>` utility type create?",
+                "opts": [
+                  "A database record index mapped to classes",
+                  "An object type where the property keys are of type `Keys` and the values are of type `Type`",
+                  "An array of tuples containing keys and values",
+                  "A logging registry for class methods"
+                ],
+                "correct": 1,
+                "exp": "`Record<Keys, Type>` maps keys to values. For example, `Record<'a' | 'b', number>` is equivalent to the type `{ a: number; b: number }`."
+              },
+              {
+                "q": "What does `Pick<T, Keys>` do?",
+                "opts": [
+                  "It deletes the specified keys from type T",
+                  "It constructs a type by picking a set of properties `Keys` (a string union) from type `T`",
+                  "It retrieves the value types of the specified keys",
+                  "It returns a random key from T"
+                ],
+                "correct": 1,
+                "exp": "`Pick<T, Keys>` constructs a type by choosing specific keys from `T`. For example, `Pick<User, 'id' | 'name'>` creates a type with only the `id` and `name` properties of `User`."
+              },
+              {
+                "q": "What is the difference between `Omit<T, Keys>` and `Pick<T, Keys>`?",
+                "opts": [
+                  "Omit returns an array, Pick returns an object",
+                  "`Omit<T, Keys>` constructs a type by removing the specified `Keys` from `T`; `Pick<T, Keys>` constructs a type by keeping only the specified `Keys`",
+                  "They are identical aliases",
+                  "`Omit` only works on union types, `Pick` only works on classes"
+                ],
+                "correct": 1,
+                "exp": "`Omit` is the opposite of `Pick`. It constructs a type with all properties of `T` except those specified in `Keys` (e.g. `Omit<User, 'password'>` removes `'password'`)."
+              },
+              {
+                "q": "What is the result of `Exclude<T, U>`?",
+                "opts": [
+                  "It removes the keys of U from object T",
+                  "It constructs a type by excluding all union members from union type `T` that are assignable to `U`",
+                  "It compiles to a boolean checking if T is U",
+                  "It deletes U from the global module scope"
+                ],
+                "correct": 1,
+                "exp": "`Exclude<T, U>` works on union types. It filters the union `T` by removing any members that can be assigned to `U`. For example, `Exclude<'a' | 'b' | 'c', 'a'>` yields `'b' | 'c'`."
+              },
+              {
+                "q": "What is the difference between `Exclude<T, U>` and `Omit<T, Keys>`?",
+                "opts": [
+                  "`Exclude` operates on union types; `Omit` operates on object type properties",
+                  "`Exclude` is compile-time, `Omit` is runtime",
+                  "`Omit` is for classes, `Exclude` is for enums",
+                  "There is no difference"
+                ],
+                "correct": 0,
+                "exp": "`Exclude` works on union members (e.g. `type U = Exclude<'a' | 'b', 'a'>` -> `'b'`). `Omit` works on object keys to remove properties (e.g. `Omit<{ a: 1, b: 2 }, 'a'>` -> `{ b: 2 }`)."
+              },
+              {
+                "q": "What does `Extract<T, U>` do?",
+                "opts": [
+                  "It fetches the values of type T",
+                  "It constructs a type by extracting all union members from union type `T` that are assignable to `U`",
+                  "It extracts class properties into interfaces",
+                  "It converts union types to tuples"
+                ],
+                "correct": 1,
+                "exp": "`Extract<T, U>` is the opposite of `Exclude`. It filters union `T` to keep only the members that are assignable to `U`. For example, `Extract<'a' | 'b' | 'c', 'a' | 'f'>` yields `'a'`."
+              },
+              {
+                "q": "What does `NonNullable<T>` do?",
+                "opts": [
+                  "It throws an exception if a value is null",
+                  "It constructs a type by excluding `null` and `undefined` from union type `T`",
+                  "It initializes nullable properties to empty strings",
+                  "It makes all properties in an object required"
+                ],
+                "correct": 1,
+                "exp": "`NonNullable<T>` filters a union type `T` to strip out `null` and `undefined`. For example, `NonNullable<string | null | undefined>` yields `string`."
+              },
+              {
+                "q": "What does `Parameters<T>` extract?",
+                "opts": [
+                  "The generic parameters of a class T",
+                  "A tuple type containing the types of the parameters of a function type `T`",
+                  "The arguments passed to a REST API route",
+                  "The constructor keys of an abstract class"
+                ],
+                "correct": 1,
+                "exp": "`Parameters<T>` takes a function type `T` and returns a tuple type matching the types of that function's parameters (e.g., `Parameters<(x: string, y: number) => void>` yields `[string, number]`)."
+              },
+              {
+                "q": "What does `ReturnType<T>` retrieve?",
+                "opts": [
+                  "The value returned by an object constructor",
+                  "The return type of a function type `T`",
+                  "A promise wrapper around type T",
+                  "The type of the last parameter of function T"
+                ],
+                "correct": 1,
+                "exp": "`ReturnType<T>` takes a function type `T` and extracts its return type shape. E.g., `ReturnType<() => number>` yields `number`."
+              },
+              {
+                "q": "What does `ConstructorParameters<T>` extract?",
+                "opts": [
+                  "The static methods of class T",
+                  "A tuple or array type containing the parameter types of a class constructor function type `T`",
+                  "The properties declared inside class constructors",
+                  "The parameters of generic class variables"
+                ],
+                "correct": 1,
+                "exp": "`ConstructorParameters<T>` takes a class constructor function type (or class type via `typeof MyClass`) and extracts the parameter types of its constructor signature as a tuple type."
+              },
+              {
+                "q": "What does `InstanceType<T>` retrieve?",
+                "opts": [
+                  "The constructor parameters of class T",
+                  "The instance type returned by a class constructor function type `T`",
+                  "The number of instances created from class T",
+                  "A cloned copy of class prototype properties"
+                ],
+                "correct": 1,
+                "exp": "`InstanceType<T>` extracts the instance type of a class constructor function type `T` (e.g., `InstanceType<typeof MyClass>` yields the instance type `MyClass`)."
+              },
+              {
+                "q": "What is the result of `Omit<User, keyof User>`?",
+                "opts": [
+                  "A type containing all properties of User",
+                  "An empty object type `{}`",
+                  "A compilation error",
+                  "The type `never`"
+                ],
+                "correct": 1,
+                "exp": "`keyof User` represents all keys of `User`. Omitting all of these keys from `User` yields an empty object type `{}` (or a type with no properties)."
+              },
+
+              // Conditional, Mapped & Advanced Types (116-130)
+              {
+                "q": "What is a conditional type in TypeScript?",
+                "opts": [
+                  "A type chosen by a runtime switch statement",
+                  "A type declared using a ternary operator syntax: `T extends U ? X : Y`, choosing a type depending on compile-time type assignability",
+                  "A compile configuration flag",
+                  "A type containing optional conditions"
+                ],
+                "correct": 1,
+                "exp": "Conditional types select a type based on assignability: `T extends U ? X : Y` evaluates to `X` if `T` is assignable to `U`, and `Y` otherwise. This is the foundation of complex type transformations in TS."
+              },
+              {
+                "q": "What does the `infer` keyword do within conditional types?",
+                "opts": [
+                  "It tells the compiler to guess the type at runtime",
+                  "It allows you to declare a type variable inside the condition to be inferred dynamically from the type being checked (e.g., inferring a promise's resolved type)",
+                  "It compiles classes to interface equivalents",
+                  "It disables strict type verification on checked types"
+                ],
+                "correct": 1,
+                "exp": "The `infer` keyword can only be used in the `extends` clause of a conditional type. It declares a type placeholder that TypeScript resolves automatically (e.g., `T extends Promise<infer U> ? U : T` extracts the resolved value type `U` from a Promise)."
+              },
+              {
+                "q": "What is a mapped type in TypeScript?",
+                "opts": [
+                  "A type compiled to JS ES6 Map objects",
+                  "A generic type that creates new object types by iterating over keys (typically a union of strings) using the syntax `[K in Keys]`",
+                  "A mapping of classes to database schema models",
+                  "An array of key-value tuples"
+                ],
+                "correct": 1,
+                "exp": "Mapped types allow you to declare new object shapes based on existing types: `type Readonly<T> = { readonly [P in keyof T]: T[P]; }` maps over all keys of `T` to add `readonly` modifiers."
+              },
+              {
+                "q": "How can you remove the `readonly` modifier in a mapped type?",
+                "opts": [
+                  "Using the `-readonly` prefix inside the mapped type definition",
+                  "By setting `readonly: false` in a type config",
+                  "By extending another class",
+                  "You cannot remove readonly modifiers in mapped types"
+                ],
+                "correct": 0,
+                "exp": "TypeScript allows you to strip modifiers using prefixes: `-readonly` removes `readonly` modifiers (e.g. `type Writeable<T> = { -readonly [P in keyof T]: T[P]; }`), and `-?` removes optionality modifiers."
+              },
+              {
+                "q": "What are Template Literal Types in TypeScript?",
+                "opts": [
+                  "Strings formatted with backticks in expression code",
+                  "Types that build on string literal types and can be expanded into multiple string options via union interpolation (e.g., `type Align = 'left' | 'right'; type Class = `text-${Align}``)",
+                  "A way to load HTML template files dynamically",
+                  "Type definitions stored in cache tables"
+                ],
+                "correct": 1,
+                "exp": "Template literal types have the same syntax as JavaScript template literals but are used in type positions. They evaluate to a new string literal type by concatenating patterns, allowing powerful string checks (such as CSS property names or event handlers)."
+              },
+              {
+                "q": "What does a distributive conditional type do when given a union type (e.g., passing `string | number` to a conditional type `T extends any ? T[] : never`)?",
+                "opts": [
+                  "It resolves as `(string | number)[]`",
+                  "It distributes over the union, evaluating each member separately and unioning the results, yielding `string[] | number[]`",
+                  "It throws a compiler warning about union complexity",
+                  "It resolves as `never`"
+                ],
+                "correct": 1,
+                "exp": "Conditional types are distributive by default when given a union type. When a union `A | B` is checked, it evaluates the condition for `A` and `B` independently, unioning the final outcomes: `(A extends X ? Y : Z) | (B extends X ? Y : Z)`."
+              },
+              {
+                "q": "How can you prevent a conditional type from being distributive over union types?",
+                "opts": [
+                  "Disable the strict compilation flag in tsconfig",
+                  "Wrap the checked type parameters in square brackets on both sides of the `extends` keyword (e.g. `[T] extends [U]`)",
+                  "Declare the union type as a tuple",
+                  "There is no way to prevent distributivity"
+                ],
+                "correct": 1,
+                "exp": "To disable distributive behavior, you wrap the type argument and the target check type in brackets: `[T] extends [U]`. This makes TypeScript compare the entire union as a single block rather than distributing over its individual elements."
+              },
+              {
+                "q": "What is key remapping in mapped types (using the `as` clause)?",
+                "opts": [
+                  "Modifying the object property values to another type",
+                  "A feature that allows you to transform key names in a mapped type using template literals or conditional types (e.g., renaming keys to getters like `[K in keyof T as `get${Capitalize<string & K>}`]`)",
+                  "Casting object property structures",
+                  "Storing keys in array collections"
+                ],
+                "correct": 1,
+                "exp": "Key remapping uses the `as` clause to rename property keys during mapped type generation. It allows you to transform string keys (like converting property names to getters/setters or filtering keys using `never`)."
+              },
+              {
+                "q": "What is the type result of the type lookup `T[keyof T]` for an object type T?",
+                "opts": [
+                  "A union of the keys of T",
+                  "A union of all the property value types of object type T",
+                  "An array containing property keys",
+                  "The type `any`"
+                ],
+                "correct": 1,
+                "exp": "Lookup types can index using a union. Indexing `T` with `keyof T` yields a union of all property value types present on `T` (e.g., if `T` is `{ a: string; b: number }`, then `T[keyof T]` yields `string | number`)."
+              },
+              {
+                "q": "What does the `intrinsic` keyword signify in utility types (such as `Uppercase<S>`)?",
+                "opts": [
+                  "The type is imported from Node.js standard modules",
+                  "The type transformation is built directly into the TypeScript compiler (implemented in the compiler engine for efficiency)",
+                  "The type is processed only on client browsers",
+                  "The type is evaluated in web workers"
+                ],
+                "correct": 1,
+                "exp": "TypeScript utility types like `Uppercase`, `Lowercase`, `Capitalize`, and `Uncapitalize` are marked as `intrinsic` because their operations are implemented directly within the compiler engine rather than being defined in standard TS code."
+              },
+              {
+                "q": "What is the difference between `Object` and `object` (lowercase) types in TypeScript?",
+                "opts": [
+                  "They are identical aliases",
+                  "`object` (lowercase) represents any non-primitive type; `Object` (capitalized) describes any JavaScript value that has properties from the `Object.prototype` (which includes primitives like strings and numbers)",
+                  "`Object` represents JSON data, `object` is for classes",
+                  "`object` is deprecated in favor of `Object`"
+                ],
+                "correct": 1,
+                "exp": "`object` represents non-primitives (anything not string, number, boolean, symbol, null, or undefined). `Object` is an interface describing the methods on JavaScript's base object class, which primitives can access due to auto-boxing, meaning `Object` accepts almost any value except null and undefined."
+              },
+              {
+                "q": "What is a branded type (or nominal type) in TypeScript?",
+                "opts": [
+                  "A type registered under a commercial trademark",
+                  "A pattern where a unique property (usually a tag with a unique literal type) is added to a primitive type to simulate nominal typing, preventing cross-assignment of identical primitives",
+                  "A class that cannot be inherited",
+                  "An interface containing only read-only properties"
+                ],
+                "correct": 1,
+                "exp": "TypeScript's type system is structural. If two shapes match, they are compatible. Branded types append a unique tag (e.g. `string & { __brand: 'UserID' }`) to primitives. Since regular strings lack the tag, they cannot be assigned to the branded type, preventing bugs (e.g., passing a ProductID where a UserID is expected)."
+              },
+              {
+                "q": "What does the `OmitThisParameter<T>` utility type do?",
+                "opts": [
+                  "It deletes all class properties named 'this'",
+                  "It removes the explicit `this` parameter from a function signature `T`, returning a standard function type",
+                  "It binds a function to the global window object",
+                  "It converts class methods to static functions"
+                ],
+                "correct": 1,
+                "exp": "`OmitThisParameter<T>` removes any explicit `this` parameter declaring a custom context in a function signature, returning a function type without the `this` typing annotation."
+              },
+              {
+                "q": "What is the type result of `Pick<{ a: string; b: number }, never>`?",
+                "opts": [
+                  "The type `never`",
+                  "An empty object type `{}`",
+                  "A compilation error",
+                  "The type `any`"
+                ],
+                "correct": 1,
+                "exp": "Picking `never` (empty set of keys) from an object type returns an object type containing no properties, which is written as `{}`."
+              },
+              {
+                "q": "How can you define a type representing a JSON-compatible object shape in TypeScript?",
+                "opts": [
+                  "Use `type JSONObject = Record<string, any>`",
+                  "Use a recursive type alias representing primitives, arrays of JSON, and objects of JSON: `type JSONValue = string | number | boolean | null | JSONValue[] | { [key: string]: JSONValue }`",
+                  "By extending the built-in `JSON` class interface",
+                  "TypeScript does not support recursive type definitions"
+                ],
+                "correct": 1,
+                "exp": "TypeScript supports recursive type aliases. A precise JSON value type is defined recursively to restrict properties to valid JSON values, arrays of JSON values, and string-keyed objects of JSON values."
+              },
+
+              // Modules, Declarations & TSConfig (131-150)
+              {
+                "q": "What is the purpose of `.d.ts` declaration files in TypeScript?",
+                "opts": [
+                  "To contain the compiled JavaScript code ready for runtime execution",
+                  "To provide type information and autocompletion shapes for existing JavaScript code, without containing any executable code",
+                  "To store database schema definitions",
+                  "To configure compiler options like module resolution"
+                ],
+                "correct": 1,
+                "exp": "Declaration files (`.d.ts`) act as type reference files. They contain type annotations, interface definitions, and module declarations to describe JavaScript code shapes for the compiler, but emit no JavaScript code during compilation."
+              },
+              {
+                "q": "What is an ambient declaration in TypeScript?",
+                "opts": [
+                  "A declaration that styling rules are loaded in JS",
+                  "A declaration made using the `declare` keyword to define types for variables, functions, or modules that already exist globally in the host environment (e.g. `window.myGlobalVar`)",
+                  "A variable declaration that is local to block scopes",
+                  "A declaration that automatically executes in a parallel browser thread"
+                ],
+                "correct": 1,
+                "exp": "Ambient declarations (e.g., `declare var jQuery: any;`) describe things that exist in the environment but aren't defined in the current TypeScript codebase, preventing the compiler from throwing ReferenceErrors when they are used."
+              },
+              {
+                "q": "How do you declare type definitions for a third-party JavaScript module that lacks built-in types?",
+                "opts": [
+                  "Declare the module shape using: `declare module 'module-name' { ... }` in a declaration file",
+                  "Import the module using the standard require syntax",
+                  "Disable type checks for that file in compiler settings",
+                  "Add a module configuration path inside package.json"
+                ],
+                "correct": 0,
+                "exp": "To provide types for untyped JS libraries, you declare a module namespace using `declare module 'library-name'` in a `.d.ts` file, describing the exported functions and variables inside it."
+              },
+              {
+                "q": "What does the `strict` flag in `tsconfig.json` do?",
+                "opts": [
+                  "It speeds up compilation checks by skipping node_modules",
+                  "It enables a suite of strict type-checking options, including `noImplicitAny`, `strictNullChecks`, `strictBindCallApply`, and more",
+                  "It prevents files from being compiled if they contain any comments",
+                  "It compiles the JavaScript code to strict mode automatically"
+                ],
+                "correct": 1,
+                "exp": "Enabling `strict: true` acts as a master toggle that turns on all strict type-checking behavior of the compiler, pushing the codebase to achieve maximum type safety and catching the maximum number of potential bugs."
+              },
+              {
+                "q": "Under strict mode, what does `noImplicitAny` prevent?",
+                "opts": [
+                  "The use of the `any` keyword in any type annotation",
+                  "TypeScript from silently inferring the type `any` for variables or parameters when it cannot determine their type, throwing an error instead",
+                  "Variables from being reassigned to other types",
+                  "Functions from returning the type `any`"
+                ],
+                "correct": 1,
+                "exp": "Without `noImplicitAny`, if the compiler cannot infer a type (e.g. for function parameters without type annotations), it falls back to `any` silently. Enabling this flag forces you to explicitly declare type annotations for such parameters."
+              },
+              {
+                "q": "What does `strictNullChecks` enforce?",
+                "opts": [
+                  "That variables cannot be assigned null values under any conditions",
+                  "That `null` and `undefined` are treated as separate, distinct types and cannot be assigned to variables of other types (like string or number) without explicit unions",
+                  "It auto-initializes all null properties to empty strings",
+                  "It throws exceptions if null is returned from functions"
+                ],
+                "correct": 1,
+                "exp": "`strictNullChecks` enforces type-safety for nullability. It ensures you cannot assign `null` or `undefined` to variables of type `string`, `number`, etc., forcing developers to handle empty states explicitly (e.g. `string | null`)."
+              },
+              {
+                "q": "What is the role of `noImplicitThis` flag?",
+                "opts": [
+                  "It bans the use of the `this` keyword entirely in class definitions",
+                  "It raises an error if the `this` keyword is evaluated as type `any` inside context functions without an explicit type signature",
+                  "It enforces classes to be declared as static functions",
+                  "It prevents function overrides"
+                ],
+                "correct": 1,
+                "exp": "`noImplicitThis` raises an error when a function accesses `this` without declaring its context type, preventing bugs where functions are invoked in a different scope where `this` binds to the wrong object."
+              },
+              {
+                "q": "How does `moduleResolution: \"Node\"` determine module search paths compared to `\"Classic\"`?",
+                "opts": [
+                  "`Classic` search resolves modules using Node's standard node_modules lookup",
+                  "`Node` resolution mimics Node.js's node_modules resolution strategy, searching node_modules folders recursively up the directory tree; `Classic` uses a simple directory-relative search",
+                  "`Node` resolution only searches for `.js` files, ignoring `.d.ts` files",
+                  "There is no functional difference in modern TypeScript"
+                ],
+                "correct": 1,
+                "exp": "`moduleResolution: 'node'` matches Node.js's module search algorithm (traversing upward through parent directories to search for packages in `node_modules`). `Classic` is TypeScript's legacy lookup mechanism and is rarely used."
+              },
+              {
+                "q": "What does the `target` configuration in `tsconfig.json` do?",
+                "opts": [
+                  "It specifies the output directory path for compiled JS files",
+                  "It defines the target JavaScript language version (e.g. ES5, ES6, ES2022) to which the compiler will transpile the TypeScript code",
+                  "It defines the execution speed profile of the compiler",
+                  "It specifies the target browser brand (like Chrome or Firefox)"
+                ],
+                "correct": 1,
+                "exp": "The `target` setting determines the ECMAScript target version of the output JavaScript files. For instance, setting `target: 'ES5'` transpiles modern features (like arrow functions or classes) to standard function syntax for older compatibility."
+              },
+              {
+                "q": "What does the `lib` configuration in `tsconfig.json` specify?",
+                "opts": [
+                  "The paths to third-party NPM libraries to include in types",
+                  "The built-in library definition files (e.g. DOM, ES2020) to include in the compilation context, telling TypeScript what global API symbols are available",
+                  "The folder path for output declarations",
+                  "A database connection library string"
+                ],
+                "correct": 1,
+                "exp": "The `lib` array tells TypeScript what environment API definitions to load. For instance, if you write code for node, you omit `'DOM'` to prevent using `window` or `document`. If you write for browsers, including `'DOM'` provides types for standard browser APIs."
+              },
+              {
+                "q": "What is the purpose of the `esModuleInterop` flag?",
+                "opts": [
+                  "It compiles ES modules into CommonJS format",
+                  "It enables compatibility interoperability between CommonJS modules (e.g., libraries using `module.exports = ...`) and ES6 modules during imports",
+                  "It downloads ES module schemas from remote repositories",
+                  "It prevents modules from being imported dynamically"
+                ],
+                "correct": 1,
+                "exp": "CommonJS and ES Modules handle default exports differently. `esModuleInterop` automatically inserts helper functions during compilation, allowing you to import CommonJS modules using standard default import syntax (`import React from 'react'`) without issues."
+              },
+              {
+                "q": "What is the role of `skipLibCheck` in `tsconfig.json`?",
+                "opts": [
+                  "It ignores type checking for the entire codebase, only compiling the files",
+                  "It skips type checking of all declaration files (`.d.ts`), which can save significant compilation time and ignore errors in third-party packages",
+                  "It prevents compiler checks on CSS styles",
+                  "It ignores checking imports from the package.json"
+                ],
+                "correct": 1,
+                "exp": "`skipLibCheck: true` tells TypeScript to bypass type verification of all declaration files (`.d.ts` files, mostly inside `node_modules`). This speeds up compilation and avoids build failures caused by minor type mismatches inside third-party dependencies."
+              },
+              {
+                "q": "What is the difference between `import type { User }` vs `import { User }`?",
+                "opts": [
+                  "`import type` loads the module asynchronously at runtime",
+                  "`import type` strictly imports a symbol for type annotations only; the compiler fully removes the import statement during compilation, preventing the JS module from being loaded at runtime",
+                  "`import` only works with classes, `import type` only works with interfaces",
+                  "There is no difference"
+                ],
+                "correct": 1,
+                "exp": "`import type` guarantees that the import will be stripped from the final JS bundle. This prevents circular dependency imports at runtime and ensures that no executable JS is loaded if you only need types."
+              },
+              {
+                "q": "What does `allowJs` in `tsconfig.json` do?",
+                "opts": [
+                  "It converts TypeScript files to JavaScript files without checking types",
+                  "It allows JavaScript files (`.js` and `.jsx`) to be imported and compiled alongside TypeScript files in the project",
+                  "It disables the TypeScript compiler entirely",
+                  "It converts JS syntax errors into warnings"
+                ],
+                "correct": 1,
+                "exp": "`allowJs: true` enables incremental TypeScript adoption in existing JS codebases by allowing the compiler to parse and compile JavaScript files together with TypeScript modules."
+              },
+              {
+                "q": "What does `isolatedModules` flag enforce?",
+                "opts": [
+                  "It runs modules in separate web workers",
+                  "It requires each file to be transpilable independently (e.g. by Babel or ESBuild which do single-file transpilation without type graphs), raising errors if syntax patterns like non-exported type imports are used",
+                  "It encapsulates module styles inside namespaces",
+                  "It prevents files from importing outside their directory scope"
+                ],
+                "correct": 1,
+                "exp": "`isolatedModules` is critical when using single-file transpilers like Babel or SWC. These tools do not inspect type dependency trees, so they can fail on certain patterns (such as importing types without the `type` keyword). Enabling this flag forces you to write code compatible with single-file build tools."
+              },
+              {
+                "q": "How do you declare global variables in TypeScript that are attached to the `window` object?",
+                "opts": [
+                  "Using `window.varName = value;` directly without declarations",
+                  "Declare the property inside the global namespace interface definition: `declare global { interface Window { myVar: string; } }`",
+                  "Add the variable to a config file inside `.gemini` folder",
+                  "Class variables are automatically added to the window"
+                ],
+                "correct": 1,
+                "exp": "To add properties to the global `window` object, you use declaration merging on the `Window` interface inside a `declare global` block. This tells the compiler that the global Window type possesses that property."
+              },
+              {
+                "q": "What is the purpose of the `baseUrl` property in `tsconfig.json`?",
+                "opts": [
+                  "It defines the web domain URL for API calls",
+                  "It sets the base directory from which the compiler resolves non-relative module import names, allowing cleaner imports",
+                  "It specifies the output target build path",
+                  "It is a runtime setting for asset loading"
+                ],
+                "correct": 1,
+                "exp": "`baseUrl` is used for path resolution. It allows you to import modules using paths relative to a specified root folder rather than writing long relative paths (e.g., `import X from 'src/components/X'` instead of `../../components/X`)."
+              },
+              {
+                "q": "What is the purpose of `declarationMap` in `tsconfig.json`?",
+                "opts": [
+                  "It generates a mapping of database tables",
+                  "It generates sourcemap files for declaration files (`.d.ts.map`), allowing IDEs to navigate back to the original `.ts` source file when jumping to definitions in compiled packages",
+                  "It creates an index of all exported classes",
+                  "It speeds up compilation checks by caching schemas"
+                ],
+                "correct": 1,
+                "exp": "`declarationMap: true` creates sourcemaps for type declarations. When you use 'Go to Definition' in your IDE on a compiled module, it maps the `.d.ts` back to the actual `.ts` source file instead of displaying the read-only declaration file."
+              },
+              {
+                "q": "What is a Triple-Slash Directive (e.g. `/// <reference path=\"...\" />`)?",
+                "opts": [
+                  "An asynchronous import statement in ES6 modules",
+                  "A legacy, single-line XML comment containing instructions used to declare dependency references between files before ES6 import modules became standard",
+                  "A compiler comment toggle that disables strict checks",
+                  "A layout command inside styling files"
+                ],
+                "correct": 1,
+                "exp": "Triple-slash directives are single-line comments containing XML nodes. They are historically used to reference declaration files (like `<reference types=\"node\" />`) and declare dependencies, but are mostly replaced by standard ES module imports in modern code."
+              },
+              {
+                "q": "What does the `module` configuration in `tsconfig.json` define?",
+                "opts": [
+                  "The NPM library version targets",
+                  "The module code generation strategy for the output JavaScript files (e.g. CommonJS, AMD, ESNext), defining how imports and exports are written",
+                  "The search paths for third-party packages",
+                  "The local development server port number"
+                ],
+                "correct": 1,
+                "exp": "The `module` configuration defines what syntax is generated for module imports/exports in the target JS files. For instance, setting `module: 'CommonJS'` outputs `require()` and `module.exports`, while `'ESNext'` retains standard ES `import`/`export` keywords."
+              }
+            ];
+
             let selectedTopic = "js";
 
             function selectTopic(topic) {
                 selectedTopic = topic;
                 document.getElementById("topicJsBtn").classList.toggle("active", topic === "js");
                 document.getElementById("topicReactBtn").classList.toggle("active", topic === "react");
+                document.getElementById("topicTsBtn").classList.toggle("active", topic === "ts");
 
                 const title = document.getElementById("welcomeTitle");
                 const desc = document.getElementById("welcomeDesc");
@@ -4459,10 +6135,15 @@
                     desc.textContent =
                         "Test your knowledge with a randomized quiz across 6 topics: CSS, JavaScript, DOM, Async/API, DevTools, and MutationObserver.";
                     totalQ.textContent = "300";
-                } else {
+                } else if (topic === "react") {
                     title.innerHTML = "React JS MCQ Quiz";
                     desc.textContent =
                         "Test your React knowledge, including Hooks, lifecycle, state management, routing, performance, rendering techniques, and React 18/19.";
+                    totalQ.textContent = "150";
+                } else {
+                    title.innerHTML = "TypeScript MCQ Quiz";
+                    desc.textContent =
+                        "Test your TypeScript knowledge, including type system features, compiler flags, generics, advanced types, utility types, and modules.";
                     totalQ.textContent = "150";
                 }
             }
@@ -4487,7 +6168,7 @@
             }
 
             function startQuiz() {
-                const pool = selectedTopic === "react" ? REACT_QUESTION_POOL : QUESTION_POOL;
+                const pool = selectedTopic === "react" ? REACT_QUESTION_POOL : (selectedTopic === "ts" ? TS_QUESTION_POOL : QUESTION_POOL);
                 quizQuestions = shuffle([...pool]).slice(0, QUIZ_SIZE);
                 currentQIdx = 0;
                 selectedAnswers = {};
