@@ -1,0 +1,2952 @@
+<!doctype html>
+<html>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Vanilla JS &amp; DevTools MCQ Quiz</title>
+        <style>
+            :root {
+                --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+                --color-text-primary: #1a1a1a;
+                --color-text-secondary: #6b7280;
+                --color-text-info: #1d4ed8;
+                --color-text-success: #166534;
+                --color-text-danger: #991b1b;
+                --color-background-secondary: #f9fafb;
+                --color-background-info: #dbeafe;
+                --color-background-success: #4ade80;
+                --color-background-danger: #f87171;
+                --color-border-primary: #9ca3af;
+                --color-border-secondary: #d1d5db;
+                --color-border-tertiary: #e5e7eb;
+                --color-border-info: #93c5fd;
+                --border-radius-md: 8px;
+                --border-radius-lg: 12px;
+            }
+
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            body {
+                font-family: var(--font-sans);
+                color: var(--color-text-primary);
+            }
+
+            .quiz-container {
+                max-width: 700px;
+                margin: 0 auto;
+                padding: 2rem 1rem;
+                min-height: 600px;
+                display: flex;
+                flex-direction: column;
+            }
+
+            /* Welcome */
+            .welcome-screen {
+                text-align: center;
+            }
+
+            .welcome-screen h1 {
+                font-size: 28px;
+                font-weight: 500;
+                margin-bottom: 12px;
+            }
+
+            .welcome-screen p {
+                font-size: 15px;
+                color: var(--color-text-secondary);
+                margin-bottom: 2rem;
+                line-height: 1.6;
+            }
+
+            .welcome-screen .stats {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+                margin-bottom: 2rem;
+            }
+
+            .stat-card {
+                background: var(--color-background-secondary);
+                padding: 1.25rem;
+                border-radius: var(--border-radius-lg);
+                border: 0.5px solid var(--color-border-tertiary);
+            }
+
+            .stat-card .label {
+                font-size: 12px;
+                color: var(--color-text-secondary);
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
+                margin-bottom: 8px;
+            }
+
+            .stat-card .value {
+                font-size: 24px;
+                font-weight: 500;
+                color: var(--color-text-primary);
+            }
+
+            /* Quiz size picker */
+            .size-picker {
+                margin-bottom: 2rem;
+            }
+
+            .size-picker .size-label {
+                font-size: 13px;
+                color: var(--color-text-secondary);
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
+                margin-bottom: 10px;
+            }
+
+            .size-options {
+                display: flex;
+                gap: 8px;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .size-btn {
+                padding: 8px 18px;
+                border: 0.5px solid var(--color-border-secondary);
+                border-radius: var(--border-radius-md);
+                background: transparent;
+                color: var(--color-text-primary);
+                font-size: 14px;
+                font-weight: 500;
+                cursor: pointer;
+                transition: all 0.15s;
+            }
+
+            .size-btn:hover {
+                background: var(--color-background-secondary);
+                border-color: var(--color-border-primary);
+            }
+
+            .size-btn.active {
+                background: var(--color-background-info);
+                color: var(--color-text-info);
+                border-color: var(--color-border-info);
+            }
+
+            /* Buttons */
+            .btn {
+                padding: 10px 20px;
+                border: 0.5px solid var(--color-border-secondary);
+                border-radius: var(--border-radius-md);
+                background: transparent;
+                color: var(--color-text-primary);
+                font-size: 14px;
+                font-weight: 500;
+                cursor: pointer;
+                transition: all 0.15s;
+            }
+
+            .btn:hover {
+                background: var(--color-background-secondary);
+                border-color: var(--color-border-primary);
+            }
+
+            .btn:active {
+                transform: scale(0.98);
+            }
+
+            .btn.primary {
+                background: var(--color-background-info);
+                color: var(--color-text-info);
+                border-color: var(--color-border-info);
+            }
+
+            .btn.primary:hover {
+                opacity: 0.85;
+            }
+
+            /* Progress */
+            .progress-bar {
+                width: 100%;
+                height: 4px;
+                background: var(--color-background-secondary);
+                border-radius: 2px;
+                margin-bottom: 1.5rem;
+                overflow: hidden;
+            }
+
+            .progress-fill {
+                height: 100%;
+                background: var(--color-background-info);
+                transition: width 0.3s;
+            }
+
+            .question-counter {
+                font-size: 13px;
+                color: var(--color-text-secondary);
+                margin-bottom: 8px;
+                text-align: center;
+            }
+
+            .question-screen h2 {
+                font-size: 18px;
+                font-weight: 500;
+                margin: 1rem 0 1.5rem;
+                line-height: 1.6;
+                color: var(--color-text-primary);
+            }
+
+            /* Options */
+            .options {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                margin: 1.5rem 0;
+            }
+
+            .option {
+                display: flex;
+                align-items: flex-start;
+                gap: 12px;
+                padding: 12px;
+                border: 0.5px solid var(--color-border-tertiary);
+                border-radius: var(--border-radius-md);
+                cursor: pointer;
+                transition: all 0.15s;
+                user-select: none;
+            }
+
+            .option input[type="radio"] {
+                margin-top: 4px;
+                accent-color: var(--color-background-info);
+                cursor: pointer;
+                flex-shrink: 0;
+            }
+
+            .option:hover:not(.locked) {
+                background: var(--color-background-secondary);
+                border-color: var(--color-border-secondary);
+            }
+
+            .option label {
+                flex: 1;
+                cursor: pointer;
+                font-size: 14px;
+                color: var(--color-text-primary);
+                line-height: 1.5;
+            }
+
+            .option.locked {
+                cursor: default;
+            }
+
+            .option.selected {
+                border-color: var(--color-border-info);
+                background: var(--color-background-secondary);
+            }
+
+            .option.correct {
+                border-color: var(--color-background-success);
+                background: #eaf3de;
+                opacity: 1;
+            }
+
+            .option.incorrect {
+                border-color: var(--color-background-danger);
+                background: #fcebeb;
+            }
+
+            .option.correct label {
+                color: var(--color-text-success);
+                font-weight: 500;
+            }
+
+            .option.incorrect label {
+                color: var(--color-text-danger);
+            }
+
+            /* Explanation box */
+            .explanation-box {
+                margin-top: 4px;
+                padding: 12px 14px;
+                border-radius: var(--border-radius-md);
+                background: #fffbeb;
+                border: 0.5px solid #fcd34d;
+                font-size: 13px;
+                line-height: 1.6;
+                color: #78350f;
+                display: none;
+            }
+
+            .explanation-box.visible {
+                display: block;
+            }
+
+            .explanation-box strong {
+                display: block;
+                margin-bottom: 4px;
+                font-size: 12px;
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
+                color: #92400e;
+            }
+
+            /* Buttons */
+            .button-group {
+                display: flex;
+                gap: 10px;
+                margin-top: 2rem;
+                justify-content: center;
+            }
+
+            .button-group button {
+                flex: 1;
+                max-width: 200px;
+            }
+
+            /* Results */
+            .results-screen {
+                text-align: center;
+            }
+
+            .score-card {
+                background: var(--color-background-secondary);
+                padding: 2rem 1.5rem;
+                border-radius: var(--border-radius-lg);
+                border: 0.5px solid var(--color-border-tertiary);
+                margin-bottom: 2rem;
+            }
+
+            .score-value {
+                font-size: 48px;
+                font-weight: 500;
+                margin-bottom: 8px;
+            }
+
+            .score-label {
+                font-size: 14px;
+                color: var(--color-text-secondary);
+                margin-bottom: 1rem;
+            }
+
+            .percentage {
+                font-size: 20px;
+                font-weight: 500;
+                color: var(--color-text-info);
+                margin-bottom: 1.5rem;
+            }
+
+            .results-list {
+                text-align: left;
+                margin-bottom: 2rem;
+                max-height: 500px;
+                overflow-y: auto;
+            }
+
+            .result-item {
+                padding: 12px;
+                border: 0.5px solid var(--color-border-tertiary);
+                border-radius: var(--border-radius-md);
+                margin-bottom: 10px;
+                font-size: 13px;
+            }
+
+            .result-item.correct {
+                border-left: 4px solid var(--color-background-success);
+                background: #eaf3de;
+            }
+
+            .result-item.incorrect {
+                border-left: 4px solid var(--color-background-danger);
+                background: #fcebeb;
+            }
+
+            .result-q {
+                font-weight: 500;
+                color: var(--color-text-primary);
+                margin-bottom: 6px;
+            }
+
+            .result-a {
+                color: var(--color-text-secondary);
+                margin-bottom: 3px;
+            }
+
+            .result-exp {
+                margin-top: 6px;
+                padding: 8px 10px;
+                background: #fffbeb;
+                border-radius: 6px;
+                border: 0.5px solid #fcd34d;
+                color: #78350f;
+                font-size: 12px;
+                line-height: 1.5;
+            }
+
+            .result-exp strong {
+                display: block;
+                font-size: 11px;
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
+                color: #92400e;
+                margin-bottom: 3px;
+            }
+
+            .hidden {
+                display: none;
+            }
+
+            /* Responsive styles for mobile optimization */
+            @media (max-width: 600px) {
+                .quiz-container {
+                    padding: 1rem;
+                    min-height: auto;
+                }
+
+                .welcome-screen h1 {
+                    font-size: 24px;
+                }
+
+                .welcome-screen p {
+                    font-size: 14px;
+                    margin-bottom: 1.5rem;
+                }
+
+                .welcome-screen .stats {
+                    grid-template-columns: 1fr;
+                    gap: 10px;
+                }
+
+                .stat-card {
+                    padding: 1rem;
+                }
+
+                .size-picker {
+                    margin-bottom: 1.5rem;
+                }
+
+                .size-options {
+                    gap: 6px;
+                }
+
+                .size-btn {
+                    padding: 6px 12px;
+                    font-size: 13px;
+                    flex: 1 1 30%;
+                }
+
+                .question-screen h2 {
+                    font-size: 16px;
+                    margin: 0.75rem 0 1.25rem;
+                }
+
+                .option {
+                    padding: 10px;
+                    gap: 10px;
+                }
+
+                .option label {
+                    font-size: 13px;
+                }
+
+                .button-group {
+                    margin-top: 1.5rem;
+                    gap: 8px;
+                }
+
+                .button-group button {
+                    padding: 8px 16px;
+                    font-size: 13px;
+                }
+
+                .results-screen h1 {
+                    font-size: 24px;
+                }
+
+                .score-card {
+                    padding: 1.5rem 1rem;
+                    margin-bottom: 1.5rem;
+                }
+
+                .score-value {
+                    font-size: 36px;
+                }
+
+                .percentage {
+                    font-size: 18px;
+                    margin-bottom: 1rem;
+                }
+
+                .results-list {
+                    max-height: 400px;
+                }
+
+                .result-item {
+                    padding: 10px;
+                }
+            }
+        </style>
+    </head>
+
+    <body>
+        <div class="quiz-container">
+            <!-- Welcome Screen -->
+            <div id="welcomeScreen" class="welcome-screen">
+                <h1 id="welcomeTitle">Vanilla JS &amp; DevTools MCQ Quiz</h1>
+                <p id="welcomeDesc"
+                    >Test your knowledge with a randomized quiz across 6 topics: CSS, JavaScript, DOM, Async/API, DevTools, and MutationObserver.</p
+                >
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="label">Total Questions</div>
+                        <div class="value">300</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">With Explanations</div>
+                        <div class="value">✓ Yes</div>
+                    </div>
+                </div>
+                <div class="size-picker">
+                    <div class="size-label">Select Quiz Size</div>
+                    <div class="size-options">
+                        <button class="size-btn" onclick="selectSize(10)">10 Questions</button>
+                        <button class="size-btn" onclick="selectSize(15)">15 Questions</button>
+                        <button class="size-btn active" onclick="selectSize(25)">25 Questions</button>
+                        <button class="size-btn" onclick="selectSize(50)">50 Questions</button>
+                        <button class="size-btn" onclick="selectSize(100)">100 Questions</button>
+                    </div>
+                </div>
+                <button class="btn primary" onclick="startQuiz()">Start Quiz</button>
+            </div>
+
+            <!-- Quiz Screen -->
+            <div id="quizScreen" class="question-screen hidden">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="question-counter" id="qCounter"></div>
+                <h2 id="questionText"></h2>
+                <div class="options" id="optionsContainer"></div>
+                <div class="explanation-box" id="explanationBox">
+                    <strong>💡 Explanation</strong>
+                    <span id="explanationText"></span>
+                </div>
+                <div class="button-group">
+                    <button class="btn" id="prevBtn" onclick="previousQuestion()">Previous</button>
+                    <button class="btn primary" id="nextBtn" onclick="nextQuestion()">Next</button>
+                </div>
+            </div>
+
+            <!-- Results Screen -->
+            <div id="resultsScreen" class="results-screen hidden">
+                <h1>Quiz Complete!</h1>
+                <div class="score-card">
+                    <div class="score-value" id="scoreValue">0/25</div>
+                    <div class="score-label">Questions answered correctly</div>
+                    <div class="percentage" id="percentageValue">0%</div>
+                </div>
+                <h3 style="margin-bottom: 1rem; text-align: left; font-size: 15px">Answer Review</h3>
+                <div class="results-list" id="resultsList"></div>
+                <button class="btn primary" onclick="location.reload()">Take Another Quiz</button>
+            </div>
+        </div>
+        <script>
+            const QUESTION_POOL = [
+                {
+                    q: "What is the difference between `id` and `class` selectors?",
+                    opts: [
+                        "ID targets one element, class targets multiple",
+                        "`class` has higher specificity than `id`",
+                        "Both have equal specificity",
+                        "IDs cannot be used with other selectors",
+                    ],
+                    correct: 0,
+                    exp: "An `id` must be unique per page and targets exactly one element. A `class` can be reused on many elements. IDs also have higher specificity than classes in CSS.",
+                },
+                {
+                    q: "Which has the highest specificity?",
+                    opts: ["Element selector", "Class selector", "ID selector", "Attribute selector"],
+                    correct: 2,
+                    exp: "Specificity order (lowest to highest): element (0,0,1) < attribute/class/pseudo-class (0,1,0) < ID (1,0,0) < inline styles. ID selectors win over class and element selectors.",
+                },
+                {
+                    q: "What does `:nth-child(2n)` select?",
+                    opts: ["All even-positioned children", "All odd-positioned children", "Every 2nd child starting from 1", "Same as :nth-child(2)"],
+                    correct: 0,
+                    exp: "`2n` generates the sequence 2, 4, 6, 8… — all even positions. `:nth-child(odd)` or `2n+1` selects odd ones. `:nth-child(2)` only selects the second child.",
+                },
+                {
+                    q: "What is the child combinator `>`?",
+                    opts: ["Any descendant", "Only direct children", "Siblings only", "Adjacent sibling"],
+                    correct: 1,
+                    exp: "The `>` combinator selects only immediate (direct) children of the parent. `div > p` matches `<p>` only when it is a direct child of `<div>`, not deeper descendants.",
+                },
+                {
+                    q: "How does `position: sticky` differ from `position: fixed`?",
+                    opts: [
+                        "Sticky stays in viewport, fixed stays relative to parent",
+                        "Fixed scrolls with page, sticky stays in viewport",
+                        "Sticky respects parent boundaries, fixed doesn't",
+                        "They are identical",
+                    ],
+                    correct: 2,
+                    exp: "`position: fixed` removes the element from flow and pins it to the viewport regardless of scroll. `position: sticky` is relative until a scroll threshold is hit, then it sticks — but only within its containing block.",
+                },
+                {
+                    q: "What does `display: none` do?",
+                    opts: ["Hides element but takes space", "Removes element from layout", "Collapses element margins", "Makes element transparent"],
+                    correct: 1,
+                    exp: "`display: none` removes the element entirely from the layout flow — it takes up no space. `visibility: hidden` hides it visually but still occupies space.",
+                },
+                {
+                    q: "In the CSS box model, what does `box-sizing: border-box` change?",
+                    opts: ["Width includes padding and border", "Width includes only content", "Adds extra border automatically", "Changes margin calculation"],
+                    correct: 0,
+                    exp: "By default (`content-box`), width applies only to content. With `border-box`, the declared width/height includes padding and border, making layout math much simpler.",
+                },
+                {
+                    q: "What does `:not(.active)` select?",
+                    opts: ["Elements with active class", "Elements without active class", "All elements named active", "Elements that aren't links"],
+                    correct: 1,
+                    exp: "`:not(selector)` is a negation pseudo-class. `:not(.active)` matches every element that does NOT have the class `active`.",
+                },
+                {
+                    q: "Which unit is more consistent: `em` or `rem`?",
+                    opts: ["em - cascades from parent", "rem - relative to root", "Both are identical", "px is better than both"],
+                    correct: 1,
+                    exp: "`em` is relative to the element's own or parent font-size, which cascades and can compound unpredictably. `rem` is always relative to the root `<html>` font-size, making it more predictable.",
+                },
+                {
+                    q: "When does `z-index` NOT work?",
+                    opts: ["With fixed positioning", "With relative positioning", "With static positioning (default)", "With absolute positioning"],
+                    correct: 2,
+                    exp: "`z-index` only applies to positioned elements (relative, absolute, fixed, sticky). Elements with the default `position: static` are not affected by `z-index`.",
+                },
+                {
+                    q: "What is the CSS3 standard syntax for pseudo-elements?",
+                    opts: ["Single colon :before", ":before or ::before both work", "Double colon ::before only", "No standard exists"],
+                    correct: 1,
+                    exp: "CSS3 introduced `::` (double colon) for pseudo-elements to distinguish them from pseudo-classes (`:`). However, for backward compatibility with IE8, `:before` and `::before` are both accepted in modern browsers.",
+                },
+                {
+                    q: "How do you select all text inputs with CSS?",
+                    opts: ["input:text", "input[type=text]", "input.text", ".text input"],
+                    correct: 1,
+                    exp: "Attribute selectors like `input[type=text]` (or `input[type='text']`) target inputs whose `type` attribute equals `text`. `input:text` is not valid standard CSS.",
+                },
+                {
+                    q: "What is `:root` used for?",
+                    opts: [
+                        "Selecting the root folder path",
+                        "Targeting the root <html> element",
+                        "Defining file system paths",
+                        "Selecting only the first element",
+                    ],
+                    correct: 1,
+                    exp: "`:root` matches the root element of the document, which in HTML is the `<html>` element. It's commonly used to declare CSS custom properties (variables) since it has higher specificity than `html`.",
+                },
+                {
+                    q: "What does `flex: 1` expand to?",
+                    opts: ["flex-grow: 1", "flex-grow: 1; flex-shrink: 1; flex-basis: 0%", "flex: 1 1 auto", "flex: 1; flex-basis: 100%"],
+                    correct: 1,
+                    exp: "`flex: 1` is shorthand for `flex-grow: 1; flex-shrink: 1; flex-basis: 0%`. It tells the item to grow and shrink equally, starting from a base size of 0.",
+                },
+                {
+                    q: "A stacking context is created by:",
+                    opts: ["position: relative alone", "z-index on any element", "position with z-index (non-auto) or opacity < 1", "Any positioned element"],
+                    correct: 2,
+                    exp: "A stacking context is created by `position` (non-static) with a `z-index` other than `auto`, or by properties like `opacity < 1`, `transform`, `filter`, `isolation: isolate`, etc.",
+                },
+                {
+                    q: "What CSS property creates a stacking context?",
+                    opts: ["z-index: 0", "position: relative", "isolation: isolate", "transform: none"],
+                    correct: 2,
+                    exp: "`isolation: isolate` explicitly creates a new stacking context without needing `z-index` or positioning. `transform: none` doesn't create one. `position: relative` alone without a `z-index` value does not create one.",
+                },
+                {
+                    q: "Difference between `var`, `let`, `const`?",
+                    opts: [
+                        "var is block-scoped, let is function-scoped",
+                        "let is block-scoped, const cannot be reassigned",
+                        "const must be initialized, var cannot",
+                        "All are identical in modern JS",
+                    ],
+                    correct: 1,
+                    exp: "`var` is function-scoped and hoisted (initialized as `undefined`). `let` and `const` are block-scoped and in the TDZ until declared. `const` additionally prevents reassignment of the binding (though objects it points to can still be mutated).",
+                },
+                {
+                    q: "A closure retains access to:",
+                    opts: ["Global variables only", "Outer scope variables", "All function parameters", "Parent prototype chain"],
+                    correct: 1,
+                    exp: "A closure is a function that 'closes over' variables from its outer (enclosing) scope — even after that outer function has returned. This is the basis of module patterns, memoization, and many JS patterns.",
+                },
+                {
+                    q: "What does `this` refer to in an arrow function?",
+                    opts: ["The object it's called on", "The enclosing lexical scope", "The global window object", "undefined in strict mode"],
+                    correct: 1,
+                    exp: "Arrow functions do not have their own `this`. They inherit `this` from the enclosing lexical scope where they were defined. This makes them useful in callbacks where you don't want `this` to rebind.",
+                },
+                {
+                    q: "Event bubbling travels:",
+                    opts: ["Root to target (downward)", "Target to root (upward)", "No specific direction", "Left to right"],
+                    correct: 1,
+                    exp: "Event bubbling propagates from the innermost target element upward through its ancestors to the root. The opposite phase (root to target) is called capturing. Bubbling happens after capturing.",
+                },
+                {
+                    q: "What is `===` compared to `==`?",
+                    opts: ["=== is loose equality", "=== is strict (no type coercion)", "Both are identical", "=== is slower"],
+                    correct: 1,
+                    exp: "`==` performs type coercion before comparison (e.g., `'5' == 5` is true). `===` checks both value and type with no coercion (`'5' === 5` is false). Always prefer `===` to avoid surprising behavior.",
+                },
+                {
+                    q: "What does `Array.reduce()` do?",
+                    opts: ["Removes elements from array", "Accumulates a single value by iterating", "Filters array elements", "Sorts the array"],
+                    correct: 1,
+                    exp: "`reduce(callback, initialValue)` iterates over the array, passing an accumulator and each element to the callback, and returns the final accumulated value. Great for summing, grouping, or transforming arrays into any shape.",
+                },
+                {
+                    q: "What is `undefined` vs `null`?",
+                    opts: [
+                        "Both mean 'no value'",
+                        "undefined is declared-not-assigned, null is explicit empty",
+                        "null is from functions, undefined is from variables",
+                        "No practical difference",
+                    ],
+                    correct: 1,
+                    exp: "`undefined` means a variable was declared but not yet assigned. `null` is an intentional empty value explicitly set by code. `typeof null === 'object'` is a known JS quirk.",
+                },
+                {
+                    q: "How are `var` declarations hoisted?",
+                    opts: ["Not hoisted at all", "Hoisted and initialized as undefined", "Hoisted but stay in TDZ", "Hoisted to global scope"],
+                    correct: 1,
+                    exp: "`var` declarations are hoisted to the top of their function scope and initialized as `undefined`. This means you can reference a `var` before its declaration line without a ReferenceError (but you get `undefined`).",
+                },
+                {
+                    q: "A Promise chain with `.then().catch()` is better than callbacks because:",
+                    opts: ["Callbacks can't handle errors", "Promises avoid callback hell", "Promises run faster", "All are equivalent"],
+                    correct: 1,
+                    exp: "Nested callbacks create 'callback hell' — deeply indented, hard-to-read code. Promises flatten the chain with `.then()` and centralize error handling with `.catch()`, making async code much more readable.",
+                },
+                {
+                    q: "Event delegation works by:",
+                    opts: [
+                        "Attaching listeners to each child",
+                        "Listening on parent and checking event.target",
+                        "Creating a separate event for each element",
+                        "Cloning listeners across elements",
+                    ],
+                    correct: 1,
+                    exp: "Instead of attaching a listener to every child, you attach one listener to a parent. When a child is clicked, the event bubbles up and you use `event.target` to identify which child triggered it. This is efficient and works for dynamically added elements.",
+                },
+                {
+                    q: "When should you use `map` vs `forEach`?",
+                    opts: [
+                        "forEach returns array, map doesn't",
+                        "map returns array, forEach returns undefined",
+                        "Both are identical",
+                        "forEach is always faster",
+                    ],
+                    correct: 1,
+                    exp: "`map` transforms each element and returns a new array of the same length. `forEach` is for side effects (like DOM updates) and returns `undefined`. Use `map` when you need the result array.",
+                },
+                {
+                    q: "Microtasks run:",
+                    opts: ["After macrotasks", "Before the next macrotask", "At the same time as macrotasks", "Never in the event loop"],
+                    correct: 1,
+                    exp: "The event loop processes all queued microtasks (Promises, queueMicrotask) after the current task completes and before the next macrotask (setTimeout, setInterval, I/O). This ensures Promise callbacks run as soon as possible.",
+                },
+                {
+                    q: "Template literals support:",
+                    opts: ["Only multiline strings", "Expression interpolation ${...}", "Multiline and interpolation", "Nothing regular strings don't"],
+                    correct: 2,
+                    exp: "Template literals (backtick strings) support both multiline strings (literal newlines) and expression interpolation with `${expression}`. They can also be used as tagged templates for advanced use cases.",
+                },
+                {
+                    q: "What do `undefined`, `NaN`, and functions become in JSON.stringify()?",
+                    opts: ["Remain as-is", "Become null or are omitted", "Become 'undefined' strings", "Cause errors"],
+                    correct: 1,
+                    exp: "In JSON, `undefined`, functions, and Symbols are not valid values. In object properties, they are omitted entirely. In arrays, they are replaced with `null` to preserve array length.",
+                },
+                {
+                    q: "To deeply clone an object, you can use:",
+                    opts: ["Object.assign()", "JSON.parse(JSON.stringify(...))", "Spread operator", "Object.create()"],
+                    correct: 1,
+                    exp: "`Object.assign()` and spread (`...`) both do shallow copies only. `JSON.parse(JSON.stringify(obj))` creates a deep clone but loses functions, `undefined`, and circular references. `structuredClone()` is the modern native alternative.",
+                },
+                {
+                    q: "Object.keys() returns:",
+                    opts: ["Array of property values", "Array of property names", "Object with entries", "String of all keys"],
+                    correct: 1,
+                    exp: "`Object.keys(obj)` returns an array of the object's own enumerable string property names (keys). For values use `Object.values()`, for both use `Object.entries()`.",
+                },
+                {
+                    q: "Difference between `innerHTML`, `textContent`, `innerText`?",
+                    opts: [
+                        "innerHTML parses HTML, others don't",
+                        "textContent is faster than innerText",
+                        "innerText respects CSS, textContent doesn't",
+                        "All are identical",
+                    ],
+                    correct: 2,
+                    exp: "`innerText` is aware of CSS styling — it won't return text from hidden elements and respects line breaks. `textContent` returns all text regardless of CSS. `innerHTML` returns/sets raw HTML markup.",
+                },
+                {
+                    q: "querySelector vs getElementById performance:",
+                    opts: ["getElementById is faster (hash lookup)", "querySelector is faster (optimized)", "Both have same speed", "ID lookup is impossible"],
+                    correct: 0,
+                    exp: "`getElementById` uses a direct hash map lookup in the browser's internal ID table — O(1). `querySelector` must parse the CSS selector string and traverse the DOM, making it slower.",
+                },
+                {
+                    q: "To create a new DOM element:",
+                    opts: ["document.createElement('div')", "document.newElement()", "new Element()", "createElement('div')"],
+                    correct: 0,
+                    exp: "`document.createElement(tagName)` is the standard DOM method to create a new element. The result is a detached node — you must append it to the DOM to make it visible.",
+                },
+                {
+                    q: "appendChild vs append difference:",
+                    opts: [
+                        "append accepts Node objects only",
+                        "appendChild accepts strings, append doesn't",
+                        "append can accept multiple nodes and strings",
+                        "Both identical",
+                    ],
+                    correct: 2,
+                    exp: "`appendChild(node)` accepts a single Node and returns it. The newer `append(...nodes)` accepts multiple Nodes or strings (auto-converted to Text nodes) and returns `undefined`. `append` is more flexible.",
+                },
+                {
+                    q: "To remove an element from DOM:",
+                    opts: ["element.delete()", "element.remove() or parentNode.removeChild()", "removeElement(element)", "element.parentNode.remove()"],
+                    correct: 1,
+                    exp: "`element.remove()` is the modern approach (removes self). The older pattern is `element.parentNode.removeChild(element)`. There is no `element.delete()` or `removeElement()` in the standard DOM API.",
+                },
+                {
+                    q: "preventDefault() prevents:",
+                    opts: ["Event bubbling", "Event capturing", "Browser's default action", "Both bubbling and capturing"],
+                    correct: 2,
+                    exp: "`event.preventDefault()` cancels the browser's native default action (e.g., form submit, link navigation, checkbox toggle). It does NOT stop event propagation — use `stopPropagation()` for that.",
+                },
+                {
+                    q: "stopPropagation() prevents:",
+                    opts: ["Default browser behavior", "Event from bubbling/capturing up", "Element from being removed", "Form submission"],
+                    correct: 1,
+                    exp: "`event.stopPropagation()` stops the event from propagating further through the DOM (up during bubbling, down during capturing). It does not prevent the default browser action — use `preventDefault()` for that.",
+                },
+                {
+                    q: "Check if element has a class using:",
+                    opts: ["element.class.contains()", "element.classList.contains('className')", "hasClass(element, 'className')", "'className' in element"],
+                    correct: 1,
+                    exp: "`element.classList` is a `DOMTokenList` with methods: `contains()`, `add()`, `remove()`, `toggle()`. `hasClass` is a jQuery method, not native DOM.",
+                },
+                {
+                    q: "querySelectorAll returns:",
+                    opts: ["A live list that updates with DOM", "A static snapshot at the time of call", "A single element", "Null if nothing matches"],
+                    correct: 1,
+                    exp: "`querySelectorAll` returns a static `NodeList` — it captures the matching elements at the moment of the call and does not update as the DOM changes. `getElementsByClassName` and `getElementsByTagName` return live HTMLCollections.",
+                },
+                {
+                    q: "getBoundingClientRect() returns:",
+                    opts: ["Position relative to document", "Position relative to viewport", "Size in pixels", "All of the above"],
+                    correct: 2,
+                    exp: "`getBoundingClientRect()` returns a `DOMRect` with `top`, `left`, `right`, `bottom`, `width`, and `height` — all relative to the viewport (not the document). It accounts for scroll position.",
+                },
+                {
+                    q: "To read a custom data-user-id attribute:",
+                    opts: ["element.userId", "element.dataset.userId", "element.attr('data-user-id')", "getAttribute('userId')"],
+                    correct: 1,
+                    exp: "Custom `data-*` attributes are accessible via `element.dataset`. Kebab-case attribute names (like `data-user-id`) are automatically converted to camelCase in the dataset API (`element.dataset.userId`).",
+                },
+                {
+                    q: "DOMContentLoaded fires:",
+                    opts: ["After all resources load", "When HTML is parsed and DOM is ready", "When stylesheets finish loading", "When scripts are parsed"],
+                    correct: 1,
+                    exp: "`DOMContentLoaded` fires when the HTML is fully parsed and the DOM tree is built, without waiting for images, stylesheets, or other external resources. The `load` event fires after all resources finish loading.",
+                },
+                {
+                    q: "Smooth scroll to element using:",
+                    opts: ["element.scroll()", "element.scrollIntoView({behavior:'smooth'})", "window.smoothScroll()", "element.animate()"],
+                    correct: 1,
+                    exp: "`element.scrollIntoView({behavior: 'smooth'})` smoothly scrolls the element into the visible viewport. `behavior: 'auto'` (default) scrolls instantly. There is no `window.smoothScroll()` API.",
+                },
+                {
+                    q: "Read a CSS variable from JS:",
+                    opts: ["cssVariables['--color']", "getComputedStyle(el).getPropertyValue('--color')", "style['--color']", "document.getVariable()"],
+                    correct: 1,
+                    exp: "CSS custom properties (variables) are read via `getComputedStyle(element).getPropertyValue('--variable-name')`. They can be set via `element.style.setProperty('--variable-name', value)`.",
+                },
+                {
+                    q: "cloneNode(true) clones:",
+                    opts: ["Only the element", "Element plus all children", "Element without children if true", "Only child nodes"],
+                    correct: 1,
+                    exp: "`cloneNode(true)` performs a deep clone — the element and all its descendant nodes. `cloneNode(false)` is a shallow clone — just the element itself without children.",
+                },
+                {
+                    q: "fetch rejects on:",
+                    opts: ["404 or 500 status codes", "Network failures only", "Invalid JSON response", "All HTTP errors"],
+                    correct: 1,
+                    exp: "`fetch()` only rejects on network-level failures (DNS errors, offline, CORS block). HTTP error status codes like 404 or 500 still resolve the promise — you must check `response.ok` or `response.status` manually.",
+                },
+                {
+                    q: "Why check response.ok in fetch?",
+                    opts: ["Fetch auto-rejects errors", "response.ok checks HTTP success", "fetch ignores status codes", "Network errors only"],
+                    correct: 1,
+                    exp: "`response.ok` is `true` when the HTTP status is in the 200–299 range. Since `fetch` doesn't throw on 4xx/5xx, checking `response.ok` (or `response.status`) is essential for proper error handling.",
+                },
+                {
+                    q: "To send JSON with fetch POST:",
+                    opts: ["Just pass object as body", "JSON.stringify body + Content-Type header", "body must be string always", "fetch auto-encodes"],
+                    correct: 1,
+                    exp: "You must serialize with `JSON.stringify(data)` and set the `Content-Type: application/json` header manually. fetch does not auto-serialize objects to JSON.",
+                },
+                {
+                    q: "async/await is sugar for:",
+                    opts: ["Callbacks", "Promises and .then() chains", "setInterval loops", "setTimeout management"],
+                    correct: 1,
+                    exp: "`async/await` is syntactic sugar over Promises. An `async` function always returns a Promise. `await` pauses execution inside the function until the awaited Promise settles, without blocking the main thread.",
+                },
+                {
+                    q: "Error in async/await caught by:",
+                    opts: ["catch() at the end", "try/catch block", "finally block", "error event"],
+                    correct: 1,
+                    exp: "Inside an `async` function, wrap `await` calls in a `try/catch` block to handle rejections. `finally` always runs but doesn't catch errors. You can also use `.catch()` on the returned Promise.",
+                },
+                {
+                    q: "Promise.all vs Promise.allSettled:",
+                    opts: [
+                        "all rejects on first error, allSettled waits for all",
+                        "allSettled rejects on first error",
+                        "Both behave identically",
+                        "all waits for all",
+                    ],
+                    correct: 0,
+                    exp: "`Promise.all` short-circuits and rejects immediately if any promise rejects. `Promise.allSettled` always waits for all promises and returns an array of result objects with `status: 'fulfilled'` or `'rejected'`.",
+                },
+                {
+                    q: "Set request headers in fetch using:",
+                    opts: ["headers: {key: value}", "headers: new Headers()", "Both work", "No way to set headers"],
+                    correct: 2,
+                    exp: "Both a plain object `{key: value}` and a `Headers` instance are valid for the `headers` option in fetch. The `Headers` API provides extra methods like `append`, `has`, `delete`.",
+                },
+                {
+                    q: "Send form data (not JSON) using:",
+                    opts: ["body: formData string", "body: new FormData(), no Content-Type header", "JSON.stringify FormData", "Just append to URL"],
+                    correct: 1,
+                    exp: "Pass a `FormData` instance as the `body`. Crucially, do NOT set `Content-Type` manually — the browser must set it automatically to `multipart/form-data` with the correct boundary string.",
+                },
+                {
+                    q: "CORS blocks fetch because:",
+                    opts: ["Server down", "Different origin - browser security", "Request is invalid", "Always works cross-origin"],
+                    correct: 1,
+                    exp: "CORS (Cross-Origin Resource Sharing) is a browser security policy. When JS on `site-a.com` fetches from `site-b.com`, the browser checks for `Access-Control-Allow-Origin` headers from site-b. If missing, the browser blocks the response.",
+                },
+                {
+                    q: "Cancel fetch request using:",
+                    opts: ["controller.cancel()", "AbortController and signal", "fetchAbort()", "fetch can't be cancelled"],
+                    correct: 1,
+                    exp: "Create an `AbortController`, pass `signal: controller.signal` to fetch options, then call `controller.abort()` to cancel. The fetch promise rejects with an `AbortError`.",
+                },
+                {
+                    q: "setTimeout vs setInterval:",
+                    opts: ["Both run once", "setTimeout once, setInterval repeatedly", "Both repeat", "Cannot tell difference"],
+                    correct: 1,
+                    exp: "`setTimeout(fn, delay)` executes `fn` once after `delay` ms. `setInterval(fn, delay)` executes `fn` repeatedly every `delay` ms until cleared with `clearInterval()`.",
+                },
+                {
+                    q: "Debounce waits for:",
+                    opts: ["User to stop typing before action", "Specific time duration", "Each input event", "Network to respond"],
+                    correct: 0,
+                    exp: "Debounce delays execution until a specified time has passed since the last call. It's ideal for search inputs — you wait until the user stops typing before making an API call, avoiding a request on every keystroke.",
+                },
+                {
+                    q: "Paginate API with multiple fetches by:",
+                    opts: ["Using fetch in a loop", "Using while loop with next page URL", "setInterval polling", "Fetch all at once"],
+                    correct: 1,
+                    exp: "Use a `while (nextPageUrl)` loop: fetch a page, read the response, update `nextPageUrl` from the `next` field, and continue. Use `for await...of` with async generators for cleaner pagination code.",
+                },
+                {
+                    q: "Select element in console using:",
+                    opts: ["$('#selector')", "$('selector')", "querySelector('selector')", "Both $ and querySelector"],
+                    correct: 1,
+                    exp: "In DevTools console, `$(selector)` is an alias for `document.querySelector()` (only available in the console). `$$` is an alias for `querySelectorAll`. `$('#id')` is jQuery syntax, not native.",
+                },
+                {
+                    q: "$0 in console refers to:",
+                    opts: ["First global variable", "Most recently selected element in Elements panel", "A placeholder variable", "Array index 0"],
+                    correct: 1,
+                    exp: "`$0` in the DevTools console is a special variable that always holds a reference to the most recently inspected element in the Elements panel. `$1` to `$4` hold the previous four.",
+                },
+                {
+                    q: "Inspect fetch requests in Network tab by:",
+                    opts: [
+                        "Filter 'Fetch/XHR', click request, see Headers/Payload",
+                        "Can't inspect fetch",
+                        "Use console.log only",
+                        "Network tab is for images",
+                    ],
+                    correct: 0,
+                    exp: "In DevTools Network tab, use the 'Fetch/XHR' filter to show only fetch/XHR requests. Click a request to see tabs for Headers, Payload (request body), Preview, and Response.",
+                },
+                {
+                    q: "Edit live HTML in DevTools by:",
+                    opts: ["Double-click in Elements panel", "Right-click and 'Edit as HTML'", "Can't edit HTML", "Use CSS only"],
+                    correct: 0,
+                    exp: "In the Elements panel, double-click any text or attribute to edit it inline. Right-clicking and choosing 'Edit as HTML' lets you edit larger HTML blocks. Changes are temporary and reset on reload.",
+                },
+                {
+                    q: "Preserve log checkbox in Network prevents:",
+                    opts: ["Recording network requests", "Clearing requests on navigation", "Logging to console", "Caching responses"],
+                    correct: 1,
+                    exp: "By default, the Network tab clears all requests on page navigation. Checking 'Preserve log' keeps requests from previous navigations, useful for debugging redirects or form submissions.",
+                },
+                {
+                    q: "Throttle network in DevTools by:",
+                    opts: ["Network tab dropdown", "Console commands", "Settings only", "Can't throttle"],
+                    correct: 0,
+                    exp: "The Network tab has a throttling dropdown (next to the filter bar) with presets like 'Slow 3G', 'Fast 3G', and 'Offline'. You can also add custom profiles via the 'Manage throttling profiles' option.",
+                },
+                {
+                    q: "Break on DOM attribute change by:",
+                    opts: ["Set line breakpoint", "Right-click element, Break on → Attribute modifications", "Console.monitor()", "Use mutation event"],
+                    correct: 1,
+                    exp: "In the Elements panel, right-click any element and choose 'Break on → Attribute modifications'. DevTools pauses JS execution when that element's attributes change, letting you trace what code changed it.",
+                },
+                {
+                    q: "console.table() displays data as:",
+                    opts: ["Comma-separated list", "Formatted table", "Nested tree", "Plain text"],
+                    correct: 1,
+                    exp: "`console.table(data)` displays arrays or objects as an interactive table in DevTools. Columns map to properties, rows map to array indices. Very useful for inspecting lists of objects.",
+                },
+                {
+                    q: "Trace JS code that changed DOM by:",
+                    opts: ["Set DOM breakpoint, execution pauses at cause", "Use console.trace()", "Inspect element visually", "Can't trace changes"],
+                    correct: 0,
+                    exp: "DOM breakpoints (Elements panel → right-click → Break on) pause JS execution when the DOM changes. The call stack in Sources panel shows exactly which function caused the change.",
+                },
+                {
+                    q: "Monitor all events on element using:",
+                    opts: ["addEventListener('*')", "monitorEvents(element)", "element.onEvent = log", "EventTarget.observe()"],
+                    correct: 1,
+                    exp: "`monitorEvents(element)` is a DevTools console utility that logs all events fired on an element. Use `monitorEvents(el, 'click')` to filter by type. Call `unmonitorEvents(el)` to stop.",
+                },
+                {
+                    q: "Sources panel in DevTools is for:",
+                    opts: ["CSS debugging", "JavaScript debugging and breakpoints", "Network requests", "Local files"],
+                    correct: 1,
+                    exp: "The Sources panel is the JS debugger. You can set line breakpoints, conditional breakpoints, watch expressions, step through code, view the call stack, and inspect scope variables during a paused execution.",
+                },
+                {
+                    q: "Inspect variable value mid-execution by:",
+                    opts: ["Hover over variable in paused code", "Type in watch expression", "Check Scope panel", "All of the above"],
+                    correct: 3,
+                    exp: "When execution is paused at a breakpoint, all three methods work: hover over a variable to see a tooltip, add it to Watch expressions for persistent monitoring, or check the Scope panel for all in-scope variables.",
+                },
+                {
+                    q: "Application tab shows:",
+                    opts: ["Source code", "localStorage, cookies, IndexedDB", "Network requests", "Console logs"],
+                    correct: 1,
+                    exp: "The Application tab in DevTools shows all client-side storage: localStorage, sessionStorage, IndexedDB, cookies, Cache Storage, and Service Workers. You can inspect, edit, and clear storage here.",
+                },
+                {
+                    q: "MutationObserver watches for:",
+                    opts: ["CSS changes", "DOM changes (attributes, nodes, text)", "Network changes", "Console errors"],
+                    correct: 1,
+                    exp: "`MutationObserver` fires a callback when the observed DOM node changes — attribute modifications, child node additions/removals, or text content changes. It does not observe CSS or network activity.",
+                },
+                {
+                    q: "To observe child additions on element:",
+                    opts: ["Use DOMNodeInserted event", "MutationObserver with childList: true", "addEventListener('add')", "Element.onInsert()"],
+                    correct: 1,
+                    exp: "Pass `{ childList: true }` in the options to `observer.observe(target, options)`. This fires the callback whenever direct children are added or removed. Add `subtree: true` to observe all descendants.",
+                },
+                {
+                    q: "Available MutationObserver options include:",
+                    opts: [
+                        "childList, attributes, characterData, subtree",
+                        "Only childList and attributes",
+                        "observe, disconnect, takeRecords",
+                        "target, handler, options",
+                    ],
+                    correct: 0,
+                    exp: "The valid MutationObserver options are: `childList`, `attributes`, `characterData`, `subtree`, `attributeOldValue`, `characterDataOldValue`, and `attributeFilter`. At least one of childList, attributes, or characterData must be true.",
+                },
+                {
+                    q: "To stop observing with MutationObserver:",
+                    opts: ["observer.stop()", "observer.disconnect()", "observer.removeListener()", "Set to null"],
+                    correct: 1,
+                    exp: "`observer.disconnect()` stops the observer from receiving mutation callbacks. There is no `stop()` or `removeListener()` method on MutationObserver. Always disconnect when done to prevent memory leaks.",
+                },
+                {
+                    q: "Detect attribute changes with:",
+                    opts: [
+                        "attributes: true in options",
+                        "attributes: true, attributeOldValue: true",
+                        "attributeFilter: ['attr-name']",
+                        "All of above can detect attribute changes",
+                    ],
+                    correct: 3,
+                    exp: "All three options relate to attribute observation. `attributes: true` enables it. `attributeOldValue: true` also records the previous value in `mutation.oldValue`. `attributeFilter` restricts which attributes trigger callbacks.",
+                },
+                {
+                    q: "mutation.oldValue contains:",
+                    opts: ["Old attribute value if attributeOldValue: true", "Previous DOM structure", "History of changes", "Always null"],
+                    correct: 0,
+                    exp: "`mutation.oldValue` stores the previous attribute value (when `attributeOldValue: true`) or previous text content (when `characterDataOldValue: true`). It is `null` if those options weren't set.",
+                },
+                {
+                    q: "Track dynamically injected content using:",
+                    opts: ["MutationObserver on document.body", "addEventListener('inject')", "setInterval polling", "Impossible to track"],
+                    correct: 0,
+                    exp: "A MutationObserver on `document.body` with `{ childList: true, subtree: true }` catches any injected content anywhere in the page. There is no `'inject'` event. Polling works but is inefficient.",
+                },
+                {
+                    q: "observer.takeRecords() returns:",
+                    opts: ["All mutations ever", "Pending mutations not yet delivered", "Filtered mutations", "Disconnected status"],
+                    correct: 1,
+                    exp: "`takeRecords()` flushes and returns any queued mutations that haven't been delivered to the callback yet. Useful when you want to process mutations synchronously before disconnecting the observer.",
+                },
+                {
+                    q: "MutationObserver vs setInterval for DOM changes:",
+                    opts: ["Polling is more efficient", "Observer is event-driven, polling wastes CPU", "Both equally efficient", "Depends on browser"],
+                    correct: 1,
+                    exp: "MutationObserver is event-driven — the callback fires exactly when a change happens, with no wasted CPU. setInterval polling checks on a fixed schedule, consuming CPU even when nothing has changed.",
+                },
+                {
+                    q: "mutation.type can be:",
+                    opts: ["'childList', 'attributes', 'characterData'", "'add', 'remove', 'change'", "'mutation', 'change'", "'update' only"],
+                    correct: 0,
+                    exp: "Each `MutationRecord` has a `type` property that is exactly one of: `'childList'` (children added/removed), `'attributes'` (attribute changed), or `'characterData'` (text node content changed).",
+                },
+                {
+                    q: "MutationObserver creates which type of callback?",
+                    opts: ["Synchronous immediate callback", "Asynchronous batched callback", "setInterval-style polling", "Manual iteration"],
+                    correct: 1,
+                    exp: "MutationObserver callbacks are asynchronous and batched — the callback receives an array of all mutations that occurred, delivered as a microtask after the current JS task completes, not synchronously inline.",
+                },
+                {
+                    q: "Flatten nested array without flat():",
+                    opts: ["Array.flatten()", "Use reduce with recursion", "flatMap only", "Impossible"],
+                    correct: 1,
+                    exp: "Use `reduce` with recursion: `arr.reduce((acc, val) => acc.concat(Array.isArray(val) ? flatten(val) : val), [])`. `flatMap` only flattens one level. `Array.flatten` does not exist.",
+                },
+                {
+                    q: "WeakMap is used for:",
+                    opts: ["Regular key-value storage", "Private data on objects without memory leaks", "Large datasets", "Public data sharing"],
+                    correct: 1,
+                    exp: "`WeakMap` keys must be objects and are held weakly — if there are no other references to the key object, it can be garbage collected along with its WeakMap entry. Perfect for associating private metadata with objects.",
+                },
+                {
+                    q: "Optional chaining (?.) returns what if property missing?",
+                    opts: ["Error is thrown", "undefined", "null", "Empty string"],
+                    correct: 1,
+                    exp: "Optional chaining (`?.`) short-circuits and returns `undefined` (not null or error) if any part of the chain is `null` or `undefined`. E.g., `obj?.a?.b` returns `undefined` instead of throwing if `obj.a` is `undefined`.",
+                },
+                {
+                    q: "Nullish coalescing (??) treats as null/undefined:",
+                    opts: ["0 and ''", "0, '', false, null", "null and undefined only", "Everything falsy"],
+                    correct: 2,
+                    exp: "`??` only treats `null` and `undefined` as nullish — it does NOT short-circuit on falsy values like `0`, `''`, or `false`. Use `??` when `0` or empty string are valid values you want to preserve.",
+                },
+                {
+                    q: "for await...of is used for:",
+                    opts: ["Async iterables and generators", "Regular arrays only", "Synchronous loops", "Stream processing only"],
+                    correct: 0,
+                    exp: "`for await...of` iterates over async iterables — objects with a `[Symbol.asyncIterator]` method, including async generators. It `await`s each value. Must be used inside an `async` function.",
+                },
+                {
+                    q: "Detect if value is array with:",
+                    opts: ["typeof arr === 'array'", "Array.isArray(arr)", "arr instanceof Array", "arr.length exists"],
+                    correct: 1,
+                    exp: "`typeof []` returns `'object'`, not `'array'`. `Array.isArray()` is the reliable, standard check. `instanceof Array` fails across iframes (different Array constructors). `.length` exists on strings too.",
+                },
+                {
+                    q: "Generator function uses:",
+                    opts: ["return keyword", "yield keyword", "async keyword", "Promise keyword"],
+                    correct: 1,
+                    exp: "Generator functions (declared with `function*`) use `yield` to pause execution and return a value to the caller. Each call to `generator.next()` resumes from the last `yield`.",
+                },
+                {
+                    q: "To insert multiple DOM nodes efficiently:",
+                    opts: ["Loop appendChild()", "Use DocumentFragment", "Use innerHTML", "Use template tag"],
+                    correct: 1,
+                    exp: "`DocumentFragment` is a lightweight container that exists off-DOM. Build your nodes inside it, then do a single `parentNode.appendChild(fragment)`. This causes only one reflow/repaint, much faster than looping `appendChild`.",
+                },
+                {
+                    q: "element.closest(selector) does:",
+                    opts: ["Returns direct parent only", "Traverses up finding first match", "Returns all ancestors", "Goes down to descendants"],
+                    correct: 1,
+                    exp: "`element.closest(selector)` walks up the DOM tree from the element (including itself) and returns the first ancestor that matches the selector, or `null` if none found. Very useful in event delegation.",
+                },
+                {
+                    q: "Check if element is in viewport using:",
+                    opts: ["getBoundingClientRect() + innerHeight comparison", "innerHeight comparison alone", "scrollTop value", "Element.inViewport()"],
+                    correct: 0,
+                    exp: "Use `el.getBoundingClientRect()` and check if `rect.top < window.innerHeight && rect.bottom > 0`. Or use `IntersectionObserver` for a more efficient, event-driven solution.",
+                },
+                {
+                    q: "Retry failed fetch with exponential backoff:",
+                    opts: [
+                        "Use fetch retry library",
+                        "Catch and setTimeout recursively with increasing delay",
+                        "fetch has built-in retry",
+                        "Impossible to retry",
+                    ],
+                    correct: 1,
+                    exp: "Wrap fetch in a recursive async function: on failure, wait `delay * 2^attempt` ms using `setTimeout` in a Promise, then retry. This avoids hammering the server after failures.",
+                },
+                {
+                    q: "See form submission data in Network tab:",
+                    opts: ["Check Network → Payload tab", "Can't see form data", "Use console.log only", "Network tab is for images"],
+                    correct: 0,
+                    exp: "When a form is submitted, the request appears in the Network tab. Click it and go to the 'Payload' tab (Chrome) or 'Request' tab (Firefox) to see the submitted form data or JSON body.",
+                },
+                {
+                    q: "Detect loading spinner disappearance:",
+                    opts: ["Use MutationObserver on parent", "Use setInterval check", "Can't detect automatically", "Use onload event"],
+                    correct: 0,
+                    exp: "A `MutationObserver` watching the spinner's parent with `{ childList: true }` will fire when the spinner element is removed. This is more efficient than polling with `setInterval`.",
+                },
+                {
+                    q: "JSON property names must be:",
+                    opts: ["Any string", "Double-quoted strings only", "Single or double quotes", "Numbers only"],
+                    correct: 1,
+                    exp: "The JSON specification (RFC 7159) requires all property names to be double-quoted strings. Single quotes, unquoted identifiers, and numbers as keys are not valid JSON.",
+                },
+                {
+                    q: "Spread operator (...) with objects:",
+                    opts: ["Copies all properties deeply", "Copies one level deep only", "Merges objects shallowly", "Deep copy only"],
+                    correct: 2,
+                    exp: "Object spread `{ ...a, ...b }` merges objects shallowly — it copies own enumerable properties one level deep. Nested objects are still referenced, not deep-cloned.",
+                },
+                {
+                    q: "localStorage persists:",
+                    opts: ["Until browser closes", "Across sessions permanently until cleared", "For 30 minutes", "Only in current tab"],
+                    correct: 1,
+                    exp: "`localStorage` data persists indefinitely across browser sessions until explicitly cleared via JS (`localStorage.clear()`, `removeItem()`) or the browser's storage settings. It is scoped to the origin.",
+                },
+                {
+                    q: "IntersectionObserver detects:",
+                    opts: ["Element visibility in viewport", "DOM mutations", "Network requests", "JS execution"],
+                    correct: 0,
+                    exp: "`IntersectionObserver` asynchronously watches whether a target element intersects with an ancestor element or the viewport. Perfect for lazy loading images, infinite scroll, or showing animations on scroll.",
+                },
+                {
+                    q: "Async function always returns:",
+                    opts: ["Regular value", "Promise (resolved or rejected)", "undefined", "Callback function"],
+                    correct: 1,
+                    exp: "An `async` function always returns a Promise. If it returns a plain value, it's wrapped in `Promise.resolve(value)`. If it throws, the returned Promise rejects with the error.",
+                },
+                {
+                    q: "switch statement with no break:",
+                    opts: ["Throws error", "Falls through to next case", "Stops correctly", "Repeats case"],
+                    correct: 1,
+                    exp: "Without a `break` (or `return`), execution 'falls through' to the next case regardless of whether its condition matches. This is sometimes intentional but often a bug. Always add `break` unless fall-through is intended.",
+                },
+                {
+                    q: "Array.map() skips:",
+                    opts: ["Nothing - maps all elements", "Empty slots in sparse arrays", "undefined elements", "Falsy values"],
+                    correct: 1,
+                    exp: "`map()` (along with `forEach`, `filter`, `reduce`) skips empty slots in sparse arrays. E.g., `[1,,3].map(x => x*2)` gives `[2, empty, 6]`. Explicitly `undefined` elements are NOT skipped.",
+                },
+                {
+                    q: "Object.assign() mutates:",
+                    opts: ["Source object", "Target object", "Both objects", "Neither"],
+                    correct: 1,
+                    exp: "`Object.assign(target, ...sources)` copies properties from source objects into the target object, mutating the target. Sources are not mutated. To clone without mutating anything: `Object.assign({}, source)`.",
+                },
+                {
+                    q: "typeof null returns:",
+                    opts: ["'null'", "'object'", "undefined", "'object-null'"],
+                    correct: 1,
+                    exp: "`typeof null === 'object'` is a long-standing JS bug from the language's early days. The actual type of `null` should be `'null'`. Always use `=== null` to check for null, not `typeof`.",
+                },
+                {
+                    q: "for...in loop iterates over:",
+                    opts: ["Array indices only", "Object's own and inherited enumerable keys", "Object's own keys only", "Symbols only"],
+                    correct: 1,
+                    exp: "`for...in` iterates over ALL enumerable string properties, including inherited ones from the prototype chain. Use `hasOwnProperty` to filter, or use `Object.keys()` / `for...of Object.entries()` instead.",
+                },
+                {
+                    q: "Math.random() returns:",
+                    opts: ["Integer 0-100", "Decimal 0 to <1 (exclusive)", "Decimal 1 to 100", "Integer 0 or 1"],
+                    correct: 1,
+                    exp: "`Math.random()` returns a floating-point number ≥ 0 and < 1. To get a random integer in range: `Math.floor(Math.random() * (max - min + 1)) + min`.",
+                },
+                {
+                    q: "Array.indexOf() returns:",
+                    opts: ["Element value", "Index of element or -1 if not found", "true or false", "undefined if not found"],
+                    correct: 1,
+                    exp: "`indexOf(value)` returns the first index where the value is found, or `-1` if not present. It uses strict equality (`===`). For objects or custom matching, use `findIndex()`.",
+                },
+                {
+                    q: "String.split('') on 'hello':",
+                    opts: ["Returns 'h,e,l,l,o'", "Returns ['h','e','l','l','o']", "Returns 'hello'", "Error"],
+                    correct: 1,
+                    exp: "Splitting by an empty string `''` separates every individual character into its own array element. `'hello'.split('')` returns `['h','e','l','l','o']`.",
+                },
+                {
+                    q: "Array slice(1,3) on [0,1,2,3,4]:",
+                    opts: ["Returns [1,2,3,4]", "Returns [1,2]", "Returns [0,1,2]", "Mutates array"],
+                    correct: 1,
+                    exp: "`slice(start, end)` returns a shallow copy from index `start` up to (but NOT including) `end`. `slice(1,3)` on `[0,1,2,3,4]` returns `[1,2]`. It does not mutate the original array.",
+                },
+                {
+                    q: "Event.currentTarget vs event.target:",
+                    opts: [
+                        "Both same",
+                        "currentTarget is element with listener, target is origin element",
+                        "target is listener, currentTarget is origin",
+                        "Depends on browser",
+                    ],
+                    correct: 1,
+                    exp: "`event.target` is the actual element that triggered the event. `event.currentTarget` is the element to which the event listener is attached (which may be an ancestor during bubbling).",
+                },
+                {
+                    q: "window.confirm() returns:",
+                    opts: ["String input", "Boolean true/false", "Element reference", "undefined"],
+                    correct: 1,
+                    exp: "`window.confirm(message)` shows a dialog with OK and Cancel buttons. It returns `true` if OK is clicked, `false` if Cancel. `window.prompt()` returns a string (or null).",
+                },
+                {
+                    q: "Array.splice() vs Array.slice():",
+                    opts: ["Both don't mutate", "splice mutates, slice doesn't", "slice mutates, splice doesn't", "Both mutate"],
+                    correct: 1,
+                    exp: "`splice(start, deleteCount, ...items)` mutates the original array (removes/inserts elements). `slice(start, end)` returns a new array without modifying the original.",
+                },
+                {
+                    q: "Object.defineProperty() is used for:",
+                    opts: [
+                        "Just setting properties",
+                        "Defining property descriptors with getters/setters/enumerability",
+                        "Creating computed properties",
+                        "Freezing objects",
+                    ],
+                    correct: 1,
+                    exp: "`Object.defineProperty(obj, key, descriptor)` gives full control over a property: `value`, `writable`, `enumerable`, `configurable`, and `get`/`set` accessor functions.",
+                },
+                {
+                    q: "Destructuring {a, b} = obj gets:",
+                    opts: ["Properties a and b from obj", "All properties", "Methods only", "Always throws if missing"],
+                    correct: 0,
+                    exp: "Object destructuring `const {a, b} = obj` extracts the `a` and `b` properties from `obj` into local variables. If a property doesn't exist, the variable gets `undefined`. You can set defaults: `{a = 0}`.",
+                },
+                {
+                    q: "Rest parameter ...args collects:",
+                    opts: ["First argument", "All remaining arguments into an array", "Named arguments only", "Keywords"],
+                    correct: 1,
+                    exp: "The rest parameter `...args` must be the last parameter. It collects all remaining arguments passed beyond the named ones into a real Array. Unlike `arguments`, it's a true array with all array methods.",
+                },
+                {
+                    q: "Temporal Dead Zone (TDZ) affects:",
+                    opts: ["var only", "let and const only", "function declarations", "All declarations"],
+                    correct: 1,
+                    exp: "`let` and `const` are hoisted but NOT initialized — accessing them before their declaration throws a `ReferenceError`. This period between hoisting and initialization is the Temporal Dead Zone. `var` and function declarations are exempt.",
+                },
+                {
+                    q: "Script tag with 'defer' attribute:",
+                    opts: ["Blocks HTML parsing", "Executes after HTML parsing completes", "Executes immediately", "Same as normal script"],
+                    correct: 1,
+                    exp: "`defer` tells the browser to download the script in parallel without blocking HTML parsing. The deferred script executes after the DOM is fully parsed, just before `DOMContentLoaded`, in order of appearance.",
+                },
+                {
+                    q: "What does 'strict mode' enable with 'use strict'?",
+                    opts: ["Looser error checking", "Stricter error handling and disables some bad practices", "Faster execution", "Memory optimization"],
+                    correct: 1,
+                    exp: "Strict mode (`'use strict'`) prevents using undeclared variables, disallows `with`, makes `this` in functions `undefined` (not `window`), and throws on octal literals and duplicate parameter names.",
+                },
+                {
+                    q: "Array.find() returns:",
+                    opts: ["First matching element or undefined", "Array of all matches", "Boolean", "Index of match"],
+                    correct: 0,
+                    exp: "`find(predicate)` returns the first element for which the predicate returns truthy, or `undefined` if none match. For the index, use `findIndex()`. For all matches, use `filter()`.",
+                },
+                {
+                    q: "Array.filter() returns:",
+                    opts: ["First match only", "New array of all matching elements", "Original array modified", "True/false"],
+                    correct: 1,
+                    exp: "`filter(predicate)` creates and returns a new array containing all elements for which the predicate returns truthy. It does not mutate the original array.",
+                },
+                {
+                    q: "Array.some() returns:",
+                    opts: ["Element value", "Boolean — true if any element matches", "Array of matches", "Index"],
+                    correct: 1,
+                    exp: "`some(predicate)` returns `true` if at least one element satisfies the predicate, `false` otherwise. It short-circuits (stops) as soon as a truthy result is found.",
+                },
+                {
+                    q: "Array.every() returns:",
+                    opts: ["Boolean — true if all elements match", "Boolean if any match", "Element matching condition", "Index of first match"],
+                    correct: 0,
+                    exp: "`every(predicate)` returns `true` only if all elements satisfy the predicate. It short-circuits on the first falsy result. An empty array returns `true` (vacuous truth).",
+                },
+                {
+                    q: "String.includes() checks:",
+                    opts: ["If substring exists (returns boolean)", "Returns index", "Replaces substring", "Case-sensitive only"],
+                    correct: 0,
+                    exp: "`includes(substring)` returns `true` if the string contains the given substring, `false` otherwise. It's case-sensitive. For index use `indexOf()`, for patterns use `match()`/`test()`.",
+                },
+                {
+                    q: "String.startsWith() vs endsWith():",
+                    opts: ["Both check same position", "startsWith checks beginning, endsWith checks end", "Both check from middle", "They do the same check"],
+                    correct: 1,
+                    exp: "`startsWith(str, position)` checks if the string begins with `str`. `endsWith(str, endPosition)` checks if it ends with `str`. Both are case-sensitive and return a boolean.",
+                },
+                {
+                    q: "Array.reverse() mutates:",
+                    opts: ["The original array (in-place)", "Returns new array", "Returns reversed copy", "No mutation occurs"],
+                    correct: 0,
+                    exp: "`reverse()` reverses the array **in place** and returns the same array (now reversed). To get a reversed copy without mutation: `[...arr].reverse()` or `arr.toReversed()` (ES2023).",
+                },
+                {
+                    q: "Array.join() returns:",
+                    opts: ["Original array", "String with elements joined by separator", "Original array unchanged", "Null if empty"],
+                    correct: 1,
+                    exp: "`join(separator)` converts each element to a string and concatenates them with the separator (default is `,`). Returns a string. The original array is not mutated.",
+                },
+                {
+                    q: "parseInt('42px', 10) returns:",
+                    opts: ["'42px' as integer", "42 as a number", "NaN", "Error"],
+                    correct: 1,
+                    exp: "`parseInt` parses from left to right and stops at the first non-numeric character. `'42px'` gives `42`. Always pass the radix (10) to prevent unexpected octal or hex parsing.",
+                },
+                {
+                    q: "parseFloat('3.14abc') returns:",
+                    opts: ["'3.14abc' as float", "3.14 as a number", "NaN", "Error"],
+                    correct: 1,
+                    exp: "Like `parseInt`, `parseFloat` reads from left to right and stops at the first character that can't be part of a float. `'3.14abc'` gives `3.14`.",
+                },
+                {
+                    q: "Number.isNaN() vs isNaN():",
+                    opts: ["Both identical", "isNaN() coerces arguments first; Number.isNaN() is strict", "isNaN() is strict only", "Both always throw"],
+                    correct: 1,
+                    exp: "Global `isNaN('hello')` returns `true` because it coerces `'hello'` to `NaN`. `Number.isNaN('hello')` returns `false` — it only returns `true` for actual `NaN` values, no coercion.",
+                },
+                {
+                    q: "'5' + 3 equals:",
+                    opts: ["8", "'53'", "TypeError", "NaN"],
+                    correct: 1,
+                    exp: "The `+` operator with a string triggers string concatenation. `'5' + 3` coerces `3` to `'3'` and concatenates: `'53'`. Use `Number('5') + 3` or `parseInt('5') + 3` for arithmetic.",
+                },
+                {
+                    q: "In HTML, data-* attribute names are:",
+                    opts: ["Case-sensitive always", "Converted to lowercase in HTML", "Only case-sensitive in JS", "Browser-dependent"],
+                    correct: 1,
+                    exp: "HTML attribute names are case-insensitive and browsers normalize them to lowercase. In JS, `dataset` converts kebab-case to camelCase: `data-user-id` → `dataset.userId`.",
+                },
+                {
+                    q: "addEventListener 3rd param: true means:",
+                    opts: ["Capture phase (true = capturing)", "Bubble phase (false = bubbling)", "Depends on event", "No difference"],
+                    correct: 0,
+                    exp: "The third parameter (or `{capture: true}`) makes the listener fire in the **capture** phase (root to target, before bubbling). Default (`false`) is the bubbling phase (target to root).",
+                },
+                {
+                    q: "Setting credentials: 'include' in fetch:",
+                    opts: ["Ignores cookies", "Includes cookies in cross-origin requests", "Prevents all cookies", "Only works for POST"],
+                    correct: 1,
+                    exp: "`credentials: 'include'` tells fetch to send cookies (and HTTP auth headers) even for cross-origin requests. The server must respond with `Access-Control-Allow-Credentials: true` and a specific origin (not `*`).",
+                },
+                {
+                    q: "Base64 encoded data in fetch:",
+                    opts: ["Handled automatically by fetch", "Convert with btoa/atob manually", "fetch doesn't support base64", "Only converts strings"],
+                    correct: 1,
+                    exp: "fetch does not automatically encode/decode base64. Use `btoa(string)` to encode to base64 and `atob(base64string)` to decode. For binary data, use `Uint8Array` with the Encoding API.",
+                },
+                {
+                    q: "What does document.body contain:",
+                    opts: ["Head and script tags", "All content inside the <body> tag", "All HTML including <head>", "Only meta tags"],
+                    correct: 1,
+                    exp: "`document.body` is a reference to the `<body>` element. All page content (visible elements, scripts at the bottom, etc.) is inside it. `document.head` references the `<head>` element.",
+                },
+                {
+                    q: "What does window.document reference:",
+                    opts: ["The current page's DOM", "The window object itself", "The global scope object", "The browser's built-in object"],
+                    correct: 0,
+                    exp: "`window.document` (or just `document`) is a reference to the `Document` object representing the current page's DOM. It is the entry point for DOM manipulation.",
+                },
+                {
+                    q: "Document vs window scope:",
+                    opts: [
+                        "window is global scope, document is the DOM tree",
+                        "Both are the same reference",
+                        "document is parent of window",
+                        "They are completely separate contexts",
+                    ],
+                    correct: 0,
+                    exp: "`window` is the global object in browsers — all global variables and functions are properties of it. `document` is a property of `window` (`window.document`) representing the DOM. They are different objects.",
+                },
+                {
+                    q: "requestAnimationFrame is preferred over setInterval for animations:",
+                    opts: ["Animations and smooth rendering (syncs to display refresh rate)", "All timing tasks", "Only for intervals", "No real difference"],
+                    correct: 0,
+                    exp: "`requestAnimationFrame` fires before the browser repaints, synced to the display's refresh rate (typically 60fps). It pauses when the tab is hidden, saving CPU. `setInterval` runs regardless and can cause jank.",
+                },
+                {
+                    q: "Can you use async in forEach callback:",
+                    opts: [
+                        "No, forEach is synchronous — async doesn't await",
+                        "Yes, and forEach waits for them",
+                        "Always prefer for...of with await",
+                        "It depends on the array length",
+                    ],
+                    correct: 0,
+                    exp: "While you can declare the callback `async`, `forEach` does NOT await the returned promises — it fires all callbacks and moves on. Use `for...of` with `await`, or `Promise.all(arr.map(async ...))`.",
+                },
+                {
+                    q: "Top-level await works in:",
+                    opts: ["All HTML script tags", "ES Modules (type='module') only", "All modern browsers unconditionally", "Nowhere in browsers"],
+                    correct: 1,
+                    exp: "Top-level `await` (outside any function) is only allowed in ES module context: `<script type='module'>` or `.mjs` files. In classic scripts, `await` at the top level is a syntax error.",
+                },
+                {
+                    q: "Lighthouse audit measures:",
+                    opts: [
+                        "Only performance metrics",
+                        "Performance, accessibility, SEO, best practices, and PWA",
+                        "Just page load time",
+                        "Browser compatibility only",
+                    ],
+                    correct: 1,
+                    exp: "Google Lighthouse (in DevTools) audits 5 categories: Performance (LCP, FID, CLS), Accessibility (ARIA, contrast), Best Practices (HTTPS, no deprecated APIs), SEO, and Progressive Web App compliance.",
+                },
+                {
+                    q: "Service Workers enable:",
+                    opts: [
+                        "Only caching assets",
+                        "Offline functionality, background sync, and push notifications",
+                        "Just push notifications",
+                        "They serve no practical purpose",
+                    ],
+                    correct: 1,
+                    exp: "Service Workers are background scripts that intercept network requests, enable offline caching (via Cache API), background sync, and push notifications. They run off the main thread and have no DOM access.",
+                },
+                {
+                    q: "Web Workers are used for:",
+                    opts: ["UI rendering tasks", "Heavy computation off the main thread", "Only for CSS animations", "They can't be used effectively"],
+                    correct: 1,
+                    exp: "Web Workers run JavaScript in a background thread, separate from the main thread, preventing UI jank for CPU-heavy tasks like image processing, parsing, or cryptography. They cannot access the DOM.",
+                },
+                {
+                    q: "IndexedDB is for:",
+                    opts: ["Storing small strings only", "Large structured client-side database storage", "Temporary cache only", "Storing server data"],
+                    correct: 1,
+                    exp: "IndexedDB is a low-level, asynchronous, transactional browser database. It stores large amounts of structured data (objects, files, blobs). It persists across sessions and has much higher storage limits than localStorage.",
+                },
+                {
+                    q: "sessionStorage expires when:",
+                    opts: ["Never expires", "The browser tab (or window) is closed", "After 24 hours", "When the user logs out"],
+                    correct: 1,
+                    exp: "`sessionStorage` is scoped to the browser tab/window session. It is cleared when the tab is closed. It is NOT shared between tabs (unlike `localStorage` which is shared across same-origin tabs).",
+                },
+                {
+                    q: "Why use Map instead of Object for dynamic keys:",
+                    opts: [
+                        "Objects are always faster",
+                        "Map supports non-string keys, preserves insertion order, and has no inherited keys",
+                        "There is no reason",
+                        "Maps are always slower",
+                    ],
+                    correct: 1,
+                    exp: "`Map` allows any value as a key (including objects), preserves insertion order, has a built-in `.size` property, and has no prototype-inherited keys to worry about. Better for dynamic key-value storage.",
+                },
+                {
+                    q: "Set automatically removes:",
+                    opts: ["Nothing special", "Duplicate values automatically", "Falsy values only", "Only undefined values"],
+                    correct: 1,
+                    exp: "`Set` stores only unique values — adding a duplicate has no effect. Values are compared using the SameValueZero algorithm (similar to `===`, except `NaN === NaN` is true in Set). It preserves insertion order.",
+                },
+                {
+                    q: "Object.freeze shallow means:",
+                    opts: [
+                        "Deep freeze is enabled",
+                        "Only top-level properties are frozen; nested objects remain mutable",
+                        "Full deep immutability",
+                        "Object is not actually frozen",
+                    ],
+                    correct: 1,
+                    exp: "`Object.freeze` is shallow — it prevents modifications to the object's own direct properties, but if a property's value is itself an object, that nested object can still be mutated.",
+                },
+                {
+                    q: "Array.flat(Infinity) on [1,[2,[3,[4]]]]:",
+                    opts: [
+                        "Returns [1,2,3,4] — fully flattened",
+                        "Flattens completely (same as above)",
+                        "Only flattens one level",
+                        "Throws an error on deep nesting",
+                    ],
+                    correct: 1,
+                    exp: "`flat(Infinity)` recursively flattens all levels of nesting. `[1,[2,[3,[4]]]]` becomes `[1,2,3,4]`. Without an argument, `flat()` defaults to depth 1.",
+                },
+                {
+                    q: "Symbol vs String as object property key:",
+                    opts: [
+                        "Symbols are just fancy strings",
+                        "Symbols are unique, non-enumerable, and don't appear in for...in",
+                        "Both enumerate the same way",
+                        "Symbols are visible in for...in",
+                    ],
+                    correct: 1,
+                    exp: "Symbol keys are always unique (`Symbol('x') !== Symbol('x')`), don't appear in `for...in`, `Object.keys()`, or `JSON.stringify()`. They're used for truly private/special object properties.",
+                },
+                {
+                    q: "What does Object.entries() return:",
+                    opts: ["Array of keys only", "Array of [key, value] pairs", "Object with entries property", "Separate arrays of keys and values"],
+                    correct: 1,
+                    exp: "`Object.entries(obj)` returns an array of `[key, value]` tuples for the object's own enumerable string properties. Combine with `Object.fromEntries()` to transform and reconstruct objects.",
+                },
+                {
+                    q: "for...of vs for...in loop:",
+                    opts: [
+                        "They are identical",
+                        "for...of iterates values; for...in iterates enumerable keys",
+                        "for...in is the modern approach",
+                        "No practical difference",
+                    ],
+                    correct: 1,
+                    exp: "`for...of` iterates over iterable values (array elements, string chars, Map entries, Set values). `for...in` iterates over enumerable property keys (including inherited). Use `for...of` for arrays, `for...in` for object keys.",
+                },
+                {
+                    q: "Function parameter defaults like f(x=5):",
+                    opts: [
+                        "Ignored if argument not provided",
+                        "Applied when argument is undefined",
+                        "Applied when argument is any falsy value",
+                        "Default is never used",
+                    ],
+                    correct: 1,
+                    exp: "Default parameter values are used only when the argument is `undefined` — either not passed at all, or explicitly passed as `undefined`. Passing `null`, `0`, or `''` does NOT trigger the default.",
+                },
+                {
+                    q: "What is module pattern used for:",
+                    opts: ["Just code organization", "Encapsulation and private scope via closures", "Making code run faster", "No real practical use"],
+                    correct: 1,
+                    exp: "The module pattern uses an IIFE and closures to create private scope — variables inside aren't accessible from outside. It was widely used before ES6 modules (`import`/`export`) for encapsulation.",
+                },
+                {
+                    q: "Singleton pattern ensures:",
+                    opts: ["Multiple instances can be created", "Only one instance ever exists", "A random number of instances", "No instances are created"],
+                    correct: 1,
+                    exp: "The Singleton pattern restricts instantiation to a single object. It typically stores the instance in a variable and returns it on subsequent `getInstance()` calls instead of creating a new one.",
+                },
+                {
+                    q: "Observer pattern is used for:",
+                    opts: ["Just web page layouts", "Decoupled event notification between objects", "Simple loops", "It's rarely useful"],
+                    correct: 1,
+                    exp: "The Observer (Pub/Sub) pattern defines a one-to-many dependency: when one object (subject) changes state, all registered observers are notified automatically. Foundation of event emitters, reactive programming, and Vue/React reactivity.",
+                },
+                {
+                    q: "Factory pattern creates:",
+                    opts: [
+                        "Only HTML elements",
+                        "Objects without using the `new` keyword directly",
+                        "Only a single object",
+                        "Nothing beyond regular functions",
+                    ],
+                    correct: 1,
+                    exp: "A Factory is a function that returns new objects without requiring `new`. It encapsulates object creation logic and can return different types based on parameters, providing flexibility over direct constructor calls.",
+                },
+                {
+                    q: "Memoization caches:",
+                    opts: [
+                        "Browser memory statistics",
+                        "Previously computed function results to avoid recomputation",
+                        "Nothing at all",
+                        "All application data",
+                    ],
+                    correct: 1,
+                    exp: "Memoization stores the result of expensive function calls indexed by their arguments. On subsequent calls with the same arguments, the cached result is returned immediately, avoiding redundant computation.",
+                },
+                {
+                    q: "What does `CSS grid's grid-template-areas` property do?",
+                    opts: ["Sets grid column widths", "Names areas of the grid for easier placement", "Defines the number of rows", "Sets gap between tracks"],
+                    correct: 1,
+                    exp: "`grid-template-areas` lets you assign names to rectangular grid regions using ASCII-art syntax, then place items by referencing those names with `grid-area: name`. It makes complex layouts very readable.",
+                },
+                {
+                    q: "What is the difference between `min-content` and `max-content` in CSS Grid/Flexbox?",
+                    opts: [
+                        "They are the same",
+                        "min-content is the smallest possible size without overflow; max-content is the size without wrapping",
+                        "max-content always equals 100%",
+                        "min-content is only for flex",
+                    ],
+                    correct: 1,
+                    exp: "`min-content` is the smallest size a box can be without overflowing its content (e.g., the longest word). `max-content` is the size needed to fit all content without any wrapping.",
+                },
+                {
+                    q: "What does `place-items: center` do in CSS Grid?",
+                    opts: [
+                        "Centers the grid container",
+                        "Sets both align-items and justify-items to center",
+                        "Only horizontally centers items",
+                        "Centers grid tracks",
+                    ],
+                    correct: 1,
+                    exp: "`place-items` is shorthand for `align-items` and `justify-items`. `place-items: center` centers grid items both vertically and horizontally within their grid cell.",
+                },
+                {
+                    q: "What is `CSS containment` (`contain` property) used for?",
+                    opts: [
+                        "Hiding overflow content",
+                        "Limiting the scope of browser layout, style, and paint calculations",
+                        "Creating scroll containers",
+                        "Setting border-box sizing",
+                    ],
+                    correct: 1,
+                    exp: "`contain` tells the browser that an element is independent from the rest of the page tree, allowing it to skip layout/paint recalculations outside the element. Values: `layout`, `paint`, `size`, `style`, `content`, `strict`.",
+                },
+                {
+                    q: "What does `@layer` do in CSS?",
+                    opts: [
+                        "Creates media query layers",
+                        "Defines cascade layers to control specificity order",
+                        "Groups animations together",
+                        "Creates z-index stacking layers",
+                    ],
+                    correct: 1,
+                    exp: "`@layer` (Cascade Layers, CSS 2022) lets you define named layers of styles. Later declared layers win over earlier ones regardless of selector specificity, giving fine-grained control over the cascade.",
+                },
+                {
+                    q: "What is the `gap` property in flexbox?",
+                    opts: ["Old name for padding", "Sets spacing between flex items (replaces grid-gap)", "Sets margin on the container", "Only works in grid"],
+                    correct: 1,
+                    exp: "`gap` (formerly `grid-gap`) sets the space between flex/grid items. Unlike margins, it does not add space before the first item or after the last. It works in both Grid and Flexbox layouts.",
+                },
+                {
+                    q: "What does `aspect-ratio: 16 / 9` do?",
+                    opts: ["Sets width to 16px", "Maintains a 16:9 width-to-height ratio", "Only works on images", "Forces the font size ratio"],
+                    correct: 1,
+                    exp: "`aspect-ratio` sets a preferred width-to-height ratio for an element. If only width is set, height is computed automatically to maintain the ratio. Great for responsive video containers and card grids.",
+                },
+                {
+                    q: "What does `:is()` pseudo-class do?",
+                    opts: ["Selects invisible elements", "Groups selectors to reduce repetition", "Checks if element exists", "Is identical to :has()"],
+                    correct: 1,
+                    exp: "`:is(selector-list)` takes a list of selectors and matches any element that matches any of them. Reduces repetition in complex selectors. Its specificity is determined by its most specific argument.",
+                },
+                {
+                    q: "`@media (prefers-color-scheme: dark)` detects:",
+                    opts: ["Browser dark mode setting", "OS-level dark mode preference", "A CSS class named dark", "Screen brightness"],
+                    correct: 1,
+                    exp: "This media query checks the user's OS-level color scheme preference (set in system settings). When the user's OS is in dark mode, styles inside this block apply. It's the foundation of dark mode implementation.",
+                },
+                {
+                    q: "What is the CSS `clamp(min, preferred, max)` function?",
+                    opts: ["Restricts color values", "Clamps a value between a minimum and maximum", "Same as min()", "Applies border clamping"],
+                    correct: 1,
+                    exp: "`clamp(min, preferred, max)` returns `preferred` if it's between `min` and `max`, otherwise it clamps to the limit. Perfect for fluid typography: `font-size: clamp(1rem, 2vw, 1.5rem)`.",
+                },
+                {
+                    q: "What does `structuredClone()` do?",
+                    opts: [
+                        "Shallow-copies an object",
+                        "Deep-clones objects including Date and Map (unlike JSON trick)",
+                        "Creates a frozen copy",
+                        "Clones only primitive values",
+                    ],
+                    correct: 1,
+                    exp: "`structuredClone()` (available in modern browsers and Node 17+) creates a deep clone using the structured clone algorithm. It handles `Date`, `Map`, `Set`, `ArrayBuffer`, circular references, and more — unlike `JSON.parse(JSON.stringify())`.",
+                },
+                {
+                    q: "What is the Proxy object used for?",
+                    opts: [
+                        "Making network requests",
+                        "Intercepting and customizing operations on objects",
+                        "Creating copies of objects",
+                        "Hiding object properties",
+                    ],
+                    correct: 1,
+                    exp: "`Proxy` wraps an object and intercepts fundamental operations (get, set, delete, etc.) via handler traps. Used for validation, logging, reactive data systems (Vue 3's reactivity), and virtual properties.",
+                },
+                {
+                    q: "What does `Reflect.ownKeys(obj)` return?",
+                    opts: ["Only string keys", "All own property keys including Symbols", "Only Symbol keys", "Inherited keys only"],
+                    correct: 1,
+                    exp: "`Reflect.ownKeys(obj)` returns all own property keys — both string keys (enumerable and non-enumerable) AND Symbol keys. It's the union of `Object.getOwnPropertyNames()` and `Object.getOwnPropertySymbols()`.",
+                },
+                {
+                    q: "What is an IIFE?",
+                    opts: ["An interface function", "An immediately invoked function expression", "An implicit function", "An iterator function"],
+                    correct: 1,
+                    exp: "An IIFE (Immediately Invoked Function Expression) is a function that is defined and called in the same expression: `(function() { ... })()`. It creates a private scope and was widely used before ES modules.",
+                },
+                {
+                    q: "`Array.from({ length: 5 }, (_, i) => i)` creates:",
+                    opts: ["An empty array of length 5", "[0, 1, 2, 3, 4]", "[1, 2, 3, 4, 5]", "An error"],
+                    correct: 1,
+                    exp: "`Array.from` with a length-shaped object and a mapping function creates a new array. `(_, i) => i` ignores the value and uses the index, producing `[0, 1, 2, 3, 4]`. Useful for generating ranges.",
+                },
+                {
+                    q: "What is the difference between `call`, `apply`, and `bind`?",
+                    opts: [
+                        "All identical",
+                        "call/apply invoke immediately (apply uses array args); bind returns a new function",
+                        "bind invokes, call returns a function",
+                        "apply is deprecated",
+                    ],
+                    correct: 1,
+                    exp: "`call(this, arg1, arg2)` invokes immediately with individual args. `apply(this, [arg1, arg2])` invokes immediately with an array of args. `bind(this, ...args)` returns a new permanently-bound function for later invocation.",
+                },
+                {
+                    q: "What does `Promise.race()` return?",
+                    opts: [
+                        "Array of all results",
+                        "Result of the first promise to settle (fulfill or reject)",
+                        "Only the fastest fulfilled promise",
+                        "Waits for all promises",
+                    ],
+                    correct: 1,
+                    exp: "`Promise.race(iterable)` returns a promise that settles as soon as the first input promise settles — whether fulfilled or rejected. Use it for timeouts or competing async operations.",
+                },
+                {
+                    q: "What is the event loop's `macrotask` queue?",
+                    opts: [
+                        "The same as the microtask queue",
+                        "Queue for setTimeout, setInterval, and I/O callbacks",
+                        "Queue for Promises only",
+                        "Queue for rendering",
+                    ],
+                    correct: 1,
+                    exp: "Macrotasks (task queue) include: `setTimeout`, `setInterval`, `setImmediate` (Node), I/O callbacks, and UI events. After each macrotask completes, all queued microtasks are flushed before the next macrotask runs.",
+                },
+                {
+                    q: "Tagged template literals allow:",
+                    opts: [
+                        "Only styling strings",
+                        "A function to process template literal parts and values",
+                        "Multi-line strings only",
+                        "Escaping special characters",
+                    ],
+                    correct: 1,
+                    exp: "Tagged templates call a function with the string parts (array) and interpolated values as arguments: `tag`Hello ${name}``. Used in libraries like styled-components (CSS-in-JS) and SQL query builders to safely process inputs.",
+                },
+                {
+                    q: "What does `Object.create(proto)` do?",
+                    opts: [
+                        "Copies all properties from proto",
+                        "Creates a new object with proto as its prototype",
+                        "Freezes the proto object",
+                        "Creates a proxy of proto",
+                    ],
+                    correct: 1,
+                    exp: "`Object.create(proto)` creates a new empty object whose prototype chain links to `proto`. The new object inherits `proto`'s properties through the chain but doesn't copy them.",
+                },
+                {
+                    q: "What is prototype pollution?",
+                    opts: [
+                        "Adding too many prototypes",
+                        "Maliciously modifying Object.prototype to affect all objects",
+                        "Forgetting to use prototypes",
+                        "Prototype garbage collection issue",
+                    ],
+                    correct: 1,
+                    exp: "Prototype pollution is a security vulnerability where an attacker manipulates `Object.prototype` (e.g., via `__proto__`) to inject properties onto all objects in the app, leading to unexpected behavior or security bypasses.",
+                },
+                {
+                    q: "What does `document.createDocumentFragment()` return?",
+                    opts: ["A new iframe", "A lightweight off-DOM container node", "A clone of document.body", "A template element"],
+                    correct: 1,
+                    exp: "A `DocumentFragment` is a minimal Document-like node that lives outside the DOM tree. Appending a fragment to the DOM inserts its children (the fragment itself is not inserted), causing only one reflow.",
+                },
+                {
+                    q: "What is `element.shadowRoot`?",
+                    opts: [
+                        "A reference to the element's parent",
+                        "The root node of an attached shadow DOM tree",
+                        "A hidden iframe",
+                        "The element's computed style",
+                    ],
+                    correct: 1,
+                    exp: "`element.shadowRoot` returns the shadow root if a shadow DOM is attached to the element. Shadow DOM creates an encapsulated DOM subtree with scoped styles, used by custom elements and web components.",
+                },
+                {
+                    q: "What does `Node.contains(otherNode)` do?",
+                    opts: [
+                        "Checks if node equals otherNode",
+                        "Returns true if otherNode is a descendant (or the node itself)",
+                        "Checks if node is inside otherNode",
+                        "Compares node text content",
+                    ],
+                    correct: 1,
+                    exp: "`node.contains(otherNode)` returns `true` if `otherNode` is the node itself, or a descendant. Used to check if a click happened inside or outside an element (e.g., for dismissing dropdowns).",
+                },
+                {
+                    q: "What is `element.offsetParent`?",
+                    opts: [
+                        "The direct parent element",
+                        "The nearest positioned ancestor used for offsetTop/Left calculations",
+                        "The scroll container",
+                        "Always the document body",
+                    ],
+                    correct: 1,
+                    exp: "`offsetParent` is the nearest ancestor with a non-static `position`. `offsetTop` and `offsetLeft` are relative to this element. Returns `null` for `display:none` elements.",
+                },
+                {
+                    q: "What does `MutationRecord.addedNodes` contain?",
+                    opts: [
+                        "Array of removed nodes",
+                        "NodeList of nodes added in a childList mutation",
+                        "Count of added nodes",
+                        "Boolean indicating if nodes were added",
+                    ],
+                    correct: 1,
+                    exp: "`mutation.addedNodes` is a `NodeList` of all nodes inserted during a `childList` mutation. Check `mutation.addedNodes.length > 0` to confirm additions. Paired with `removedNodes` for comprehensive child tracking.",
+                },
+                {
+                    q: "What is `element.insertAdjacentHTML(position, htmlString)` used for?",
+                    opts: [
+                        "Reading HTML content",
+                        "Inserting HTML at a specified position relative to the element",
+                        "Replacing all element content",
+                        "Parsing HTML to DOM nodes",
+                    ],
+                    correct: 1,
+                    exp: "`insertAdjacentHTML` inserts HTML without re-parsing existing DOM. Positions: `beforebegin` (before element), `afterbegin` (first child), `beforeend` (last child), `afterend` (after element). Faster than `innerHTML +=`.",
+                },
+                {
+                    q: "How does `window.getSelection()` work?",
+                    opts: [
+                        "Gets the selected CSS option",
+                        "Returns a Selection object with user-highlighted text info",
+                        "Reads the scroll position",
+                        "Gets the active element",
+                    ],
+                    correct: 1,
+                    exp: "`window.getSelection()` returns a `Selection` object representing the currently highlighted text by the user. You can get the selected string with `.toString()`, or the range with `.getRangeAt(0)`.",
+                },
+                {
+                    q: "What is the `ResizeObserver` API?",
+                    opts: [
+                        "Detects window resize events only",
+                        "Observes size changes on individual elements",
+                        "Detects CSS animation changes",
+                        "Observes DOM mutation events",
+                    ],
+                    correct: 1,
+                    exp: "`ResizeObserver` fires a callback when an element's content rectangle changes size — more precise and efficient than `window.resize`. Useful for responsive components that depend on their own container width.",
+                },
+                {
+                    q: "What is `keep-alive` in HTTP connections?",
+                    opts: ["A ping mechanism", "Reuses a TCP connection for multiple HTTP requests", "A browser caching strategy", "A way to stream data"],
+                    correct: 1,
+                    exp: "HTTP keep-alive (persistent connections) allows multiple HTTP requests over a single TCP connection instead of opening a new connection per request, reducing latency and overhead.",
+                },
+                {
+                    q: "What does the `Cache-Control: no-cache` header mean?",
+                    opts: ["Do not cache anything", "Must revalidate with server before using cache", "Cache for 0 seconds", "Private cache only"],
+                    correct: 1,
+                    exp: "`no-cache` doesn't mean 'no caching' — it means the cache must revalidate with the origin server before serving cached content. `no-store` truly prevents caching entirely.",
+                },
+                {
+                    q: "What is the purpose of `ETag` in HTTP?",
+                    opts: [
+                        "Encryption tag for secure transfer",
+                        "A resource version identifier for conditional requests",
+                        "An error tag response code",
+                        "Identifies the entity sending the request",
+                    ],
+                    correct: 1,
+                    exp: "`ETag` is a resource version token (e.g., hash). Clients send it back in `If-None-Match` headers; if unchanged, the server responds with `304 Not Modified` instead of resending the body — saving bandwidth.",
+                },
+                {
+                    q: "What does `HTTP 429` status code mean?",
+                    opts: ["Server error", "Too Many Requests (rate limiting)", "Bad request", "Authentication required"],
+                    correct: 1,
+                    exp: "`429 Too Many Requests` indicates the user has sent too many requests in a given time. The response often includes a `Retry-After` header indicating when to retry. It's the standard response for rate limiting.",
+                },
+                {
+                    q: "What is long polling?",
+                    opts: [
+                        "Sending many requests at once",
+                        "Server holds the request open until data is available, then responds",
+                        "Polling every 60 seconds",
+                        "Streaming binary data",
+                    ],
+                    correct: 1,
+                    exp: "Long polling is a technique where the client sends a request, the server holds it open until it has new data to send, then responds and the client immediately sends a new request. A predecessor to WebSockets and SSE.",
+                },
+                {
+                    q: "What is Server-Sent Events (SSE)?",
+                    opts: ["Bidirectional communication", "One-way server-to-client streaming over HTTP", "A type of WebSocket", "A caching strategy"],
+                    correct: 1,
+                    exp: "SSE (`EventSource`) allows servers to push events to the browser over a persistent HTTP connection. It's one-directional (server → client only), auto-reconnects, and is simpler than WebSockets for push-only use cases.",
+                },
+                {
+                    q: "What does `response.clone()` do in the Fetch API?",
+                    opts: ["Clones the URL", "Creates a copy of the response that can be read independently", "Caches the response", "Returns a new Request"],
+                    correct: 1,
+                    exp: "A fetch `Response` body can only be consumed once. `response.clone()` creates a copy so you can, e.g., cache the response AND also call `response.json()` — both consuming the body separately.",
+                },
+                {
+                    q: "What is `queueMicrotask()` used for?",
+                    opts: [
+                        "Scheduling a task after setTimeout",
+                        "Scheduling a microtask to run after current code but before macrotasks",
+                        "Adding to the macrotask queue",
+                        "Replacing requestAnimationFrame",
+                    ],
+                    correct: 1,
+                    exp: "`queueMicrotask(fn)` adds a function to the microtask queue, running it after the current synchronous code finishes but before any macrotasks (setTimeout, etc.) or rendering. More explicit than `Promise.resolve().then(fn)`.",
+                },
+                {
+                    q: "What does 'Disable cache' checkbox in DevTools Network tab do?",
+                    opts: [
+                        "Clears existing cache",
+                        "Prevents cached responses while DevTools is open",
+                        "Disables service workers",
+                        "Blocks all network requests",
+                    ],
+                    correct: 1,
+                    exp: "'Disable cache' (only active while DevTools is open) makes the browser bypass cached resources and fetch fresh copies from the server. Useful for testing the latest version of assets during development.",
+                },
+                {
+                    q: "What is the Performance tab's 'flame chart' used for?",
+                    opts: [
+                        "Showing network request timing",
+                        "Visualizing JS call stacks over time to find bottlenecks",
+                        "Rendering the page",
+                        "Displaying memory usage",
+                    ],
+                    correct: 1,
+                    exp: "The flame chart in the Performance panel shows which functions called which over time. Width indicates time spent. Tall stacks with wide blocks at the top indicate bottlenecks. Essential for profiling JS performance.",
+                },
+                {
+                    q: "What does 'Store as global variable' do in the Console?",
+                    opts: ["Saves to localStorage", "Stores a logged object as `temp1` for further inspection", "Exports to file", "Saves to session memory"],
+                    correct: 1,
+                    exp: "Right-clicking a logged object in the console and choosing 'Store as global variable' saves it as `temp1` (or `temp2`, etc.) so you can call its methods and inspect it further without re-fetching.",
+                },
+                {
+                    q: "What is the 'Coverage' tab in DevTools used for?",
+                    opts: [
+                        "Testing code coverage with Jest",
+                        "Showing which JS/CSS is actually executed during page load",
+                        "Coverage of network requests",
+                        "API endpoint coverage",
+                    ],
+                    correct: 1,
+                    exp: "The Coverage tab (⋮ menu → More tools → Coverage) records page load and shows which lines of JS and CSS were executed. Red lines are unused code — helps identify dead code to remove for smaller bundles.",
+                },
+                {
+                    q: "What does Ctrl+Shift+P (Cmd+Shift+P) do in DevTools?",
+                    opts: [
+                        "Opens DevTools settings",
+                        "Opens the Command Menu for quick access to any DevTools feature",
+                        "Prints the page",
+                        "Opens the Performance panel",
+                    ],
+                    correct: 1,
+                    exp: "The Command Menu (Ctrl+Shift+P) in DevTools works like VS Code's command palette — type to search for any panel, feature, or setting. You can quickly run commands like 'Disable JavaScript' or 'Capture full-size screenshot'.",
+                },
+                {
+                    q: "What does 'Initiator' column in Network tab show?",
+                    opts: [
+                        "Which server sent the response",
+                        "What code (file and line) triggered the request",
+                        "The IP address of the server",
+                        "The response size",
+                    ],
+                    correct: 1,
+                    exp: "The Initiator column shows the source — a script file and line number, an HTML parser, or a redirect — that caused each network request. Clicking it jumps to that line in the Sources panel.",
+                },
+                {
+                    q: "How do you simulate a mobile device in DevTools?",
+                    opts: [
+                        "Click the mobile icon (Device Toolbar) in the top-left of DevTools",
+                        "Must use a physical device",
+                        "Only possible in Firefox",
+                        "Change browser settings permanently",
+                    ],
+                    correct: 0,
+                    exp: "Click the device toolbar icon (Ctrl+Shift+M / Cmd+Shift+M, or the phone/tablet icon) to enable responsive mode. You can set custom resolutions, throttle network and CPU, and choose from a list of preset devices.",
+                },
+                {
+                    q: "What is the `Layers` panel in DevTools used for?",
+                    opts: ["Managing CSS layers", "Visualizing compositor layers and paint regions", "Inspecting z-index stacking", "Debugging CSS Grid"],
+                    correct: 1,
+                    exp: "The Layers panel (More tools → Layers) shows a 3D view of all compositor layers, helping identify 'paint storms' or unintentional layer promotions (e.g., from overuse of `will-change` or 3D transforms) that hurt performance.",
+                },
+                {
+                    q: "Can MutationObserver observe text changes inside a span?",
+                    opts: ["No, only element nodes", "Yes, using characterData: true", "Yes, using textContent: true", "Only with subtree: true"],
+                    correct: 1,
+                    exp: "To observe text content changes in a Text node (e.g., inside a `<span>`), you must observe the Text node directly with `{ characterData: true }`. Observing the parent element requires `{ subtree: true, characterData: true }`.",
+                },
+                {
+                    q: "What happens if you call observe() on the same target twice?",
+                    opts: ["Doubles the callbacks", "Second call replaces the first with new options", "Throws an error", "Both sets of options apply"],
+                    correct: 1,
+                    exp: "Calling `observer.observe(target, options)` again on the same target with new options replaces the previous registration — it does not stack. The callback fires only once per mutation with the latest options.",
+                },
+                {
+                    q: "What is `attributeFilter` option in MutationObserver used for?",
+                    opts: [
+                        "Filtering mutations by type",
+                        "Restricting attribute observation to specific attribute names",
+                        "Filtering child mutations",
+                        "Ordering mutations",
+                    ],
+                    correct: 1,
+                    exp: "`attributeFilter: ['class', 'src']` limits attribute mutation callbacks to only those specific attributes. Without it (and with `attributes: true`), all attribute changes on the target trigger the callback.",
+                },
+                {
+                    q: "Can a MutationObserver observe the document itself?",
+                    opts: ["No, only HTML elements", "Yes — `observer.observe(document, options)` works", "Only document.body", "Only document.head"],
+                    correct: 1,
+                    exp: "MutationObserver can observe any `Node`, including `document` and `document.documentElement`. Observing `document` with `{ subtree: true, childList: true }` catches any DOM change anywhere on the page.",
+                },
+                {
+                    q: "What does `mutation.removedNodes` contain when a child is moved?",
+                    opts: [
+                        "The moved node appears only in addedNodes",
+                        "The moved node appears in both removedNodes (old parent) and addedNodes (new parent)",
+                        "Moved nodes are not tracked",
+                        "Only text nodes",
+                    ],
+                    correct: 1,
+                    exp: "Moving a DOM node (e.g., `newParent.appendChild(node)`) causes two MutationRecords: one on the old parent with `removedNodes` containing the node, and one on the new parent with `addedNodes` containing it.",
+                },
+                {
+                    q: "What is the main advantage of XMLHttpRequest (XHR) over Fetch for file uploads?",
+                    opts: [
+                        "XHR has native upload progress event support via xhr.upload",
+                        "XHR is faster than Fetch",
+                        "XHR uses less memory than Fetch",
+                        "Fetch cannot upload files at all",
+                    ],
+                    correct: 0,
+                    exp: "XMLHttpRequest provides a dedicated `xhr.upload` object which is an EventTarget. By listening to the `progress` event on `xhr.upload`, developers can easily track file upload percentages. Fetch API does not currently support request upload progress natively.",
+                },
+                {
+                    q: "Which event is fired on an XMLHttpRequest object when the request completes successfully, receives an error, or is aborted?",
+                    opts: ["load", "loadend", "complete", "finish"],
+                    correct: 1,
+                    exp: "The `loadend` event fires when a request has completed, whether in success (after `load`), failure (after `error` or `abort`), or timeout. It is useful for cleanup operations regardless of the request outcome.",
+                },
+                {
+                    q: "What does the XMLHttpRequest.readyState value of 3 represent?",
+                    opts: [
+                        "UNSENT - client has been created",
+                        "OPENED - open() has been called",
+                        "LOADING - response body is being received",
+                        "DONE - operation is complete",
+                    ],
+                    correct: 2,
+                    exp: "readyState 3 represents `LOADING`. During this state, the browser is downloading the response body, and `responseText` may hold partial data.",
+                },
+                {
+                    q: "What does the XMLHttpRequest.readyState value of 1 represent?",
+                    opts: [
+                        "UNSENT - client has been created",
+                        "OPENED - open() has been called",
+                        "HEADERS_RECEIVED - send() has been called",
+                        "LOADING - response body is being received",
+                    ],
+                    correct: 1,
+                    exp: "readyState 1 represents `OPENED`. This state is entered immediately after calling `xhr.open()`. You can now call `xhr.setRequestHeader()`.",
+                },
+                {
+                    q: "What does the XMLHttpRequest.readyState value of 2 represent?",
+                    opts: [
+                        "OPENED - open() has been called",
+                        "HEADERS_RECEIVED - headers and status are available",
+                        "LOADING - response body is being received",
+                        "DONE - operation is complete",
+                    ],
+                    correct: 1,
+                    exp: "readyState 2 represents `HEADERS_RECEIVED`. This state is entered when the HTTP response headers and status code are received and available to be read via `xhr.status` or `xhr.getResponseHeader()`.",
+                },
+                {
+                    q: "What does the XMLHttpRequest.readyState value of 4 represent?",
+                    opts: [
+                        "OPENED - open() has been called",
+                        "LOADING - response body is being received",
+                        "DONE - the data transfer has completed",
+                        "UNSENT - client has been created",
+                    ],
+                    correct: 2,
+                    exp: "readyState 4 represents `DONE`. This means the request operation is fully complete, whether it was successful, timed out, or failed.",
+                },
+                {
+                    q: "What does the XMLHttpRequest.readyState value of 0 represent?",
+                    opts: [
+                        "UNSENT - client has been created, but open() has not been called",
+                        "OPENED - open() has been called",
+                        "LOADING - response body is being received",
+                        "DONE - operation is complete",
+                    ],
+                    correct: 0,
+                    exp: "readyState 0 represents `UNSENT`. It is the default initial state of a newly instantiated `new XMLHttpRequest()` object before calling `.open()`.",
+                },
+                {
+                    q: "How do you set the timeout duration for an XMLHttpRequest in milliseconds?",
+                    opts: ["xhr.timeout = 3000", "xhr.setTimeout(3000)", "xhr.open(..., 3000)", "xhr.timeoutDuration = 3000"],
+                    correct: 0,
+                    exp: "You can specify a timeout duration in milliseconds by setting the `.timeout` property directly on the XHR instance, e.g. `xhr.timeout = 3000`.",
+                },
+                {
+                    q: "Which event is triggered when an XMLHttpRequest fails due to a network error?",
+                    opts: ["onerror", "onabort", "onfail", "onreadystatechange"],
+                    correct: 0,
+                    exp: "The `error` event (and `onerror` handler) fires when the request fails at the network level (e.g. DNS failure, offline status, CORS block).",
+                },
+                {
+                    q: "Which event is triggered when XMLHttpRequest exceeds the duration specified by the timeout property?",
+                    opts: ["onerror", "ontimeout", "onabort", "onreadystatechange"],
+                    correct: 1,
+                    exp: "The `timeout` event (and `ontimeout` handler) is triggered if the request does not complete within the timeframe set in `xhr.timeout`.",
+                },
+                {
+                    q: "How do you abort an ongoing XMLHttpRequest?",
+                    opts: ["xhr.abort()", "xhr.cancel()", "xhr.close()", "xhr.stop()"],
+                    correct: 0,
+                    exp: "Calling `xhr.abort()` immediately cancels the request if it is still in progress. The `readyState` resets to `0` (UNSENT) or `4` (DONE) depending on browser, and the status returns `0`.",
+                },
+                {
+                    q: "How do you set a custom request header on an XMLHttpRequest?",
+                    opts: [
+                        "xhr.setRequestHeader('Header-Name', 'value')",
+                        "xhr.headers.set('Header-Name', 'value')",
+                        "xhr.open('Header-Name', 'value')",
+                        "xhr.addHeader('Header-Name', 'value')",
+                    ],
+                    correct: 0,
+                    exp: "The correct method is `xhr.setRequestHeader(header, value)`. It must be called AFTER calling `xhr.open()` but BEFORE calling `xhr.send()`.",
+                },
+                {
+                    q: "To retrieve a response header from an XMLHttpRequest, which method is used?",
+                    opts: [
+                        "xhr.getResponseHeader('Header-Name')",
+                        "xhr.headers.get('Header-Name')",
+                        "xhr.responseHeaders['Header-Name']",
+                        "xhr.readHeader('Header-Name')",
+                    ],
+                    correct: 0,
+                    exp: "`xhr.getResponseHeader(headerName)` returns the string value of the specified response header. If the header does not exist or CORS blocks it, it returns `null`.",
+                },
+                {
+                    q: "Which method returns all HTTP response headers as a single raw string?",
+                    opts: ["xhr.getAllResponseHeaders()", "xhr.responseHeaders.toString()", "xhr.headers.all()", "xhr.getHeaders()"],
+                    correct: 0,
+                    exp: "`xhr.getAllResponseHeaders()` returns a carriage-return-linefeed-separated string containing all response headers. If headers aren't received yet, it returns `null`.",
+                },
+                {
+                    q: "What is the correct method to initialize a newly created XMLHttpRequest?",
+                    opts: ["xhr.open(method, url, async)", "xhr.init(method, url)", "xhr.connect(url)", "xhr.send(method, url)"],
+                    correct: 0,
+                    exp: "`xhr.open(method, url, async)` initializes the request parameters. It sets the HTTP verb, destination URL, and optional async boolean.",
+                },
+                {
+                    q: "What is the default value of the async parameter in XMLHttpRequest.open()?",
+                    opts: ["true", "false", "undefined", "null"],
+                    correct: 0,
+                    exp: "By default, the third argument of `xhr.open()` is `true`, making the request asynchronous so it does not block execution.",
+                },
+                {
+                    q: "To send a request body with XMLHttpRequest, which method do you call?",
+                    opts: ["xhr.send(body)", "xhr.post(body)", "xhr.write(body)", "xhr.submit(body)"],
+                    correct: 0,
+                    exp: "The `xhr.send(body)` method transmits the request. For GET requests, you should omit the parameter or pass `null` or `undefined`.",
+                },
+                {
+                    q: "If you want XHR to return parsed JSON directly, what should you set xhr.responseType to?",
+                    opts: ["'json'", "'text/json'", "'application/json'", "'object'"],
+                    correct: 0,
+                    exp: "Setting `xhr.responseType = 'json'` instructs the browser to parse the response body as JSON automatically. `xhr.response` will then contain the parsed object.",
+                },
+                {
+                    q: "Which property of XMLHttpRequest returns the raw text response?",
+                    opts: ["xhr.responseText", "xhr.responseBody", "xhr.text", "xhr.content"],
+                    correct: 0,
+                    exp: "`xhr.responseText` returns the raw string representing the response. It can only be read when responseType is `''` or `'text'`.",
+                },
+                {
+                    q: "Which property of XMLHttpRequest contains the response parsed based on the responseType?",
+                    opts: ["xhr.response", "xhr.responseText", "xhr.responseXML", "xhr.data"],
+                    correct: 0,
+                    exp: "`xhr.response` contains the response data (ArrayBuffer, Blob, Document, JSON, or String) depending on what `xhr.responseType` was set to.",
+                },
+                {
+                    q: "Does XMLHttpRequest natively support promises out of the box?",
+                    opts: [
+                        "No, it is callback-based and requires manual wrapping",
+                        "Yes, via xhr.then()",
+                        "Yes, if responseType is 'promise'",
+                        "Yes, when calling xhr.send().promise()",
+                    ],
+                    correct: 0,
+                    exp: "XMLHttpRequest is an older, event-based API that does not return promises. To use it with async/await, you must wrap it in a `new Promise()` constructor manually.",
+                },
+                {
+                    q: "To track upload progress (not download progress) using XHR, you attach the event listener to:",
+                    opts: ["xhr.upload", "xhr", "xhr.progress", "xhr.onreadystatechange"],
+                    correct: 0,
+                    exp: "Upload events are managed on the `xhr.upload` object. So, you must call `xhr.upload.addEventListener('progress', callback)`.",
+                },
+                {
+                    q: "How can you send cookies and credentials with cross-origin XHR requests?",
+                    opts: [
+                        "xhr.withCredentials = true",
+                        "xhr.sendCredentials = true",
+                        "xhr.setRequestHeader('Credentials', 'include')",
+                        "xhr.credentials = 'include'",
+                    ],
+                    correct: 0,
+                    exp: "To send cross-origin credentials (like cookies or TLS certificates), set `xhr.withCredentials = true` before sending the request.",
+                },
+                {
+                    q: "Which event fires when readyState changes on an XMLHttpRequest?",
+                    opts: ["readystatechange", "statechange", "change", "statuschange"],
+                    correct: 0,
+                    exp: "The `readystatechange` event fires whenever the value of `xhr.readyState` changes. You can listen via `xhr.onreadystatechange`.",
+                },
+                {
+                    q: "If a synchronous XHR is executed on the main thread, what is the consequence?",
+                    opts: [
+                        "It blocks the main UI thread, causing the browser to freeze",
+                        "It runs in the background using Web Workers",
+                        "It fails automatically with a SyntaxError",
+                        "It executes faster than async XHR",
+                    ],
+                    correct: 0,
+                    exp: "Synchronous requests on the main thread block all user interaction, rendering, and script execution until the request finishes, causing bad UX. Most browsers warn about this in the console.",
+                },
+                {
+                    q: "Can you set custom headers on XHR before calling open()?",
+                    opts: [
+                        "No, setRequestHeader() must be called after open() but before send()",
+                        "Yes, you can set them anytime",
+                        "Yes, but only if the method is POST",
+                        "No, setRequestHeader() must be called after send()",
+                    ],
+                    correct: 0,
+                    exp: "Calling `xhr.setRequestHeader()` before `xhr.open()` throws an error because the request must be initialized first. It also cannot be called after `send()`.",
+                },
+                {
+                    q: "What is the default responseType of an XMLHttpRequest?",
+                    opts: ['"" (empty string), which behaves as "text"', '"text/plain"', '"json"', '"blob"'],
+                    correct: 0,
+                    exp: 'The default `responseType` is an empty string `""`, which defaults the response content behavior to raw text (behaves same as `"text"`).',
+                },
+                {
+                    q: "Which status code does xhr.status return if the request was aborted?",
+                    opts: ["0", "200", "404", "500"],
+                    correct: 0,
+                    exp: "If the request has not finished, was aborted, or failed at the network level, `xhr.status` returns `0`.",
+                },
+                {
+                    q: "What happens if you try to read xhr.responseText when responseType is 'blob'?",
+                    opts: ["It throws an InvalidStateError DOMException", "It returns null", "It returns a binary string", "It returns undefined"],
+                    correct: 0,
+                    exp: 'Reading `xhr.responseText` when `responseType` is anything other than `""` or `"text"` throws an `InvalidStateError` exception.',
+                },
+                {
+                    q: "How do you pass query parameters in an XMLHttpRequest GET request?",
+                    opts: [
+                        "Manually append them to the URL string passed to open()",
+                        "Pass an object as the argument to send()",
+                        "Use setRequestHeader() for each query parameter",
+                        "Specify them in xhr.queryParams",
+                    ],
+                    correct: 0,
+                    exp: "Unlike some modern libraries, raw XMLHttpRequest does not have a parameters helper. You must manually serialize and append query parameters to the URL passed to `.open()`.",
+                },
+                {
+                    q: "In JSON syntax, which of the following is a valid representation of a key-value pair?",
+                    opts: ['"key": "value"', "'key': 'value'", 'key: "value"', "\"key\": 'value'"],
+                    correct: 0,
+                    exp: "The JSON standard requires all keys and string values to be wrapped in double quotes. Single quotes and unquoted keys are syntax errors in JSON.",
+                },
+                {
+                    q: "What is the result of JSON.stringify(undefined)?",
+                    opts: ["undefined", '"null"', '""', "null"],
+                    correct: 0,
+                    exp: "Calling `JSON.stringify(undefined)` returns `undefined` (the value, not a string). When serializing objects, properties with `undefined` values are omitted entirely.",
+                },
+                {
+                    q: "What is the second argument (replacer) in JSON.stringify used for?",
+                    opts: [
+                        "Filtering or transforming serialized properties",
+                        "Specifying indentation spacing",
+                        "Parsing date objects",
+                        "Handling circular references",
+                    ],
+                    correct: 0,
+                    exp: "The `replacer` argument can be a function or an array of strings/numbers. It filters or transforms the properties of the object during serialization.",
+                },
+                {
+                    q: "What is the third argument in JSON.stringify used for?",
+                    opts: [
+                        "Controlling indentation spacing/formatting in the output string",
+                        "Handling character encoding",
+                        "Specifying property sorting",
+                        "Defining custom serializers",
+                    ],
+                    correct: 0,
+                    exp: "The third parameter (space) inserts white space/indents (either number of spaces or a string like `\\t`) into the output string, making the JSON output human-readable (pretty-printed).",
+                },
+                {
+                    q: "What does the second argument (reviver) in JSON.parse do?",
+                    opts: [
+                        "Allows transforming parsed values before they are returned",
+                        "Specifies backup default values",
+                        "Checks for schema validation",
+                        "Handles syntax errors",
+                    ],
+                    correct: 0,
+                    exp: "The `reviver` function executes for each key-value pair parsed, allowing you to transform properties (e.g. converting date strings back to `Date` objects) before returning the final object.",
+                },
+                {
+                    q: "What does JSON.stringify do when it encounters an object with a custom toJSON() method?",
+                    opts: [
+                        "It serializes the return value of toJSON() instead of the object",
+                        "It throws a TypeError",
+                        "It ignores the toJSON() method and serializes normally",
+                        "It converts the method to a string",
+                    ],
+                    correct: 0,
+                    exp: "If an object has a `toJSON` method, `JSON.stringify` automatically calls it and serializes the returned value, allowing custom serialization logic.",
+                },
+                {
+                    q: "Which value is NOT valid inside a standard JSON string?",
+                    opts: ["NaN", "true", "null", "[]"],
+                    correct: 0,
+                    exp: "JSON does not support special numerical values like `NaN`, `Infinity`, or `-Infinity`. During stringification, these become `null`.",
+                },
+                {
+                    q: "What is the result of JSON.stringify({ a: undefined, b: Symbol('id'), c: () => {} })?",
+                    opts: ['"{}"', '"{\\"a\\":null,\\"b\\":null,\\"c\\":null}"', '"{\\"a\\":undefined}"', "Throws an error"],
+                    correct: 0,
+                    exp: '`JSON.stringify` omits `undefined` values, Symbol properties, and functions when serializing plain objects. Thus, it returns an empty object JSON: `"{}"`.',
+                },
+                {
+                    q: "What is the result of JSON.stringify([undefined, Symbol('id'), () => {}])?",
+                    opts: ['"[null,null,null]"', '"[]"', '"[undefined,null,null]"', "Throws an error"],
+                    correct: 0,
+                    exp: "In arrays, `JSON.stringify` converts `undefined`, Symbols, and functions into `null` to preserve the indices of the array.",
+                },
+                {
+                    q: "What happens when you try to serialize an object with circular references using JSON.stringify?",
+                    opts: [
+                        "It throws a TypeError: Converting circular structure to JSON",
+                        "It creates an infinite loop and freezes the tab",
+                        "It serializes the circular reference as null",
+                        "It resolves the circular reference with pointers",
+                    ],
+                    correct: 0,
+                    exp: "`JSON.stringify` cannot handle circular references and will throw a `TypeError: Converting circular structure to JSON`.",
+                },
+                {
+                    q: "Can JSON.parse() parse a JSON string containing trailing commas?",
+                    opts: ["No, it throws a SyntaxError", "Yes, it ignores them", "Yes, but only in arrays", "Yes, but only in strict mode"],
+                    correct: 0,
+                    exp: 'Trailing commas (e.g. `[1, 2, ]` or `{"a": 1, }`) are strictly forbidden in JSON. `JSON.parse` will throw a `SyntaxError`.',
+                },
+                {
+                    q: "What is the MIME type of a JSON document?",
+                    opts: ["application/json", "text/json", "text/javascript", "application/javascript"],
+                    correct: 0,
+                    exp: "The official MIME type for JSON is `application/json` as defined in RFC 4627.",
+                },
+                {
+                    q: "How does JSON.parse() behave if you pass an empty string?",
+                    opts: ["It throws a SyntaxError", "It returns null", "It returns undefined", "It returns an empty object"],
+                    correct: 0,
+                    exp: 'Passing an empty string `""` to `JSON.parse` is invalid JSON and throws a `SyntaxError: Unexpected end of JSON input`.',
+                },
+                {
+                    q: "What is the result of JSON.parse('\"hello\"')?",
+                    opts: ['The string "hello"', 'An object containing "hello"', "Throws a SyntaxError", "null"],
+                    correct: 0,
+                    exp: '`JSON.parse` parses valid JSON values. A double-quoted string `"hello"` is a valid JSON primitive value, so it returns the string `hello`.',
+                },
+                {
+                    q: "What does JSON stand for?",
+                    opts: ["JavaScript Object Notation", "JavaScript Object Network", "Joint Serial Object Notation", "Java Source Object Node"],
+                    correct: 0,
+                    exp: "JSON stands for JavaScript Object Notation. It is a lightweight data-interchange format.",
+                },
+                {
+                    q: "Which primitive types are supported natively in JSON?",
+                    opts: [
+                        "string, number, boolean, null",
+                        "string, number, boolean, undefined",
+                        "string, number, boolean, symbol",
+                        "string, bigint, boolean, null",
+                    ],
+                    correct: 0,
+                    exp: "JSON natively supports strings, numbers, booleans, and the value `null`. It does not support `undefined`, `symbol`, or `bigint`.",
+                },
+                {
+                    q: "What is the result of JSON.stringify(new Date('2026-06-14T00:00:00.000Z'))?",
+                    opts: ['"\\"2026-06-14T00:00:00.000Z\\""', '"{}"', '"1781395200000"', "Throws a TypeError"],
+                    correct: 0,
+                    exp: "`Date` objects have a built-in `toJSON` method that returns their ISO string representation. Therefore, `JSON.stringify` outputs the ISO string wrapped in JSON quotes.",
+                },
+                {
+                    q: "What is the result of JSON.stringify(/abc/)?",
+                    opts: ['"{}"', '"/abc/"', "null", "Throws an error"],
+                    correct: 0,
+                    exp: 'RegExp objects do not have custom toJSON methods and their properties aren\'t enumerable by default, so they stringify to an empty object representation `"{}"`.',
+                },
+                {
+                    q: "What is the output of JSON.parse('042')?",
+                    opts: ["Throws a SyntaxError", "42", "34 (octal conversion)", '"042"'],
+                    correct: 0,
+                    exp: "JSON syntax forbids leading zeros in numbers (e.g. `042`). Thus, `JSON.parse('042')` throws a `SyntaxError`.",
+                },
+                {
+                    q: 'What is the output of JSON.parse(\'{"a": 1, "a": 2}\')?',
+                    opts: [
+                        "{ a: 2 } (last duplicate key wins)",
+                        "{ a: 1 } (first duplicate key wins)",
+                        "Throws a SyntaxError",
+                        "An array containing both values",
+                    ],
+                    correct: 0,
+                    exp: "While duplicate keys are discouraged in JSON, the JS engine's parser resolves them by letting the last duplicate key override previous ones. Thus, `{ a: 2 }` is returned.",
+                },
+                {
+                    q: "What is the result of JSON.stringify(Map)?",
+                    opts: ["undefined", '"{}"', '"[]"', "Throws an error"],
+                    correct: 0,
+                    exp: "Constructor functions (like Map) are treated as regular functions and stringify to `undefined`.",
+                },
+                {
+                    q: "What is the result of JSON.stringify(new Map([['a', 1]]))?",
+                    opts: ['"{}"', "\"[['a',1]]\"", '"{\\"a\\":1}"', "Throws a TypeError"],
+                    correct: 0,
+                    exp: '`Map` and `Set` objects do not have a default `toJSON` representation, so they stringify to their plain empty object representation `"{}"`.',
+                },
+                {
+                    q: "How can you safely stringify a Map so it preserves its key-value pairs in JSON?",
+                    opts: [
+                        "Convert the Map to an array or plain object before stringification",
+                        "Set responseType to 'map'",
+                        "Use JSON.stringify(map, { preserveMaps: true })",
+                        "It is not possible to stringify Maps",
+                    ],
+                    correct: 0,
+                    exp: "To serialize a Map, you must convert it to a serialize-friendly representation first, e.g. using `Object.fromEntries(map)` or `Array.from(map)`.",
+                },
+                {
+                    q: "What is the result of JSON.parse('true')?",
+                    opts: ["The boolean value true", 'The string "true"', "Throws a SyntaxError", "null"],
+                    correct: 0,
+                    exp: "`true` is a valid JSON literal primitive, so `JSON.parse('true')` evaluates to the JS boolean `true`.",
+                },
+                {
+                    q: "How does JSON stringify handle BigInt values?",
+                    opts: [
+                        "It throws a TypeError: Do not know how to serialize a BigInt",
+                        "It converts them to numbers",
+                        "It converts them to strings with an 'n' suffix",
+                        "It serializes them as null",
+                    ],
+                    correct: 0,
+                    exp: "`JSON.stringify` does not support BigInt values and will throw a `TypeError: Do not know how to serialize a BigInt`. You must convert them to strings or numbers manually.",
+                },
+                {
+                    q: "Is comments syntax (like // or /* */) allowed in standard JSON files?",
+                    opts: [
+                        "No, comments are not allowed in standard JSON",
+                        "Yes, single line comments are allowed",
+                        "Yes, block comments are allowed",
+                        "Yes, both types are allowed",
+                    ],
+                    correct: 0,
+                    exp: "The JSON specification (RFC 8259) does not allow comments. Any comments in a JSON string will cause `JSON.parse` to throw a `SyntaxError`.",
+                },
+                {
+                    q: "What is the result of JSON.parse('[1, 2, 3, ]')?",
+                    opts: ["Throws a SyntaxError", "[1, 2, 3]", "[1, 2, 3, null]", "[1, 2, 3, undefined]"],
+                    correct: 0,
+                    exp: "Trailing commas are not allowed in JSON array elements. This throws a `SyntaxError`.",
+                },
+                {
+                    q: "What is the difference between JSON and JavaScript object literal syntax?",
+                    opts: [
+                        "JSON requires double quotes around keys; JS object literals don't",
+                        "JS object literals require double quotes; JSON doesn't",
+                        "They are identical",
+                        "JSON allows functions; JS object literals don't",
+                    ],
+                    correct: 0,
+                    exp: "JSON is a data format derived from JavaScript syntax. It requires all keys to be double-quoted strings. JS object literals can have unquoted keys or single quotes.",
+                },
+                {
+                    q: "What does JSON.stringify(null) return?",
+                    opts: ['"null"', "null", '""', "undefined"],
+                    correct: 0,
+                    exp: '`JSON.stringify(null)` returns the string `"null"`.',
+                },
+                {
+                    q: "What is the output of JSON.parse('null')?",
+                    opts: ["The JavaScript value null", 'The string "null"', "Throws a SyntaxError", "undefined"],
+                    correct: 0,
+                    exp: "`JSON.parse('null')` returns the primitive value `null`.",
+                },
+                {
+                    q: "Scenario: An element has position: absolute. Its parent has opacity: 0.9. Will the absolute element escape the parent's boundaries if you set top: 1000px?",
+                    opts: [
+                        "Yes, but it will still be affected by the parent's opacity",
+                        "No, opacity: 0.9 creates a stacking context, trapping the element",
+                        "Yes, absolute elements ignore opacity properties",
+                        "No, opacity clip-path clips the child",
+                    ],
+                    correct: 0,
+                    exp: "An absolute element goes relative to its nearest non-static ancestor. Stacking contexts (like opacity < 1) control z-index stacking layers, but they do NOT contain absolute coordinates or clip layout dimensions unless `overflow: hidden` is set.",
+                },
+                {
+                    q: "Scenario: A page loads a script with `<script src=\"app.js\" async><\/script>`. Inside app.js, you try to access `document.getElementById('main-btn')`. When will this fail?",
+                    opts: [
+                        "If the browser finishes downloading and executing the script before the HTML parser reaches the button element",
+                        "If the script is deferred",
+                        "It will always fail because async scripts run after DOMContentLoaded",
+                        "It will never fail",
+                    ],
+                    correct: 0,
+                    exp: "`async` scripts load asynchronously and execute as soon as they are fully downloaded, interrupting HTML parsing. If the script download finishes quickly, it may run before the DOM element is parsed, returning `null`.",
+                },
+                {
+                    q: "Scenario: You have a container with `display: flex; flex-direction: row`. One of the items has `margin-left: auto`. What is the visual result?",
+                    opts: [
+                        "The item is pushed all the way to the right edge of the container",
+                        "The item has a margin equal to 0",
+                        "The item wraps to the next line",
+                        "The container centers all items",
+                    ],
+                    correct: 0,
+                    exp: "In flex layout, setting `margin-left: auto` on an item consumes all remaining horizontal space, pushing that item (and any subsequent ones) to the far right of the flex container.",
+                },
+                {
+                    q: "Scenario: You are listening to a mousemove event and throttled it to 100ms. If the user moves the mouse continuously for 500ms, how many times does the handler fire?",
+                    opts: ["Approximately 5 times", "Exactly 1 time at the end", "0 times", "50 times"],
+                    correct: 0,
+                    exp: "Throttling guarantees execution at regular intervals (e.g. once every 100ms). For a 500ms duration, it fires approximately 5 times (500 / 100). Debouncing would wait and fire only once at the end.",
+                },
+                {
+                    q: "Scenario: You set a click listener on a parent `<div>` and a click listener on a child `<button>`. If a user clicks the button, how can you prevent the parent's listener from firing?",
+                    opts: [
+                        "Call event.stopPropagation() in the child button's listener",
+                        "Call event.preventDefault() in the child button's listener",
+                        "Return false from the parent's listener",
+                        "Remove the listener on the parent",
+                    ],
+                    correct: 0,
+                    exp: "Event propagation (bubbling) causes the click to travel up from the button to the parent `div`. Calling `event.stopPropagation()` on the button's click event halts this propagation.",
+                },
+                {
+                    q: "Scenario: An element has a CSS rule `width: 100px; padding: 10px; border: 5px solid black; box-sizing: content-box`. What is the total rendered width?",
+                    opts: ["130px", "100px", "120px", "115px"],
+                    correct: 0,
+                    exp: "Under `content-box`, the rendered width is content width (100px) + left/right padding (20px) + left/right border (10px) = 130px.",
+                },
+                {
+                    q: "Scenario: You are implementing infinite scroll. Which API is most performant to detect when a footer element is visible in the viewport?",
+                    opts: ["IntersectionObserver", "window.onscroll with getBoundingClientRect()", "MutationObserver", "ResizeObserver"],
+                    correct: 0,
+                    exp: "`IntersectionObserver` is highly optimized as it runs asynchronously outside the main thread, avoiding main-thread layout thrashing caused by repeatedly querying scroll offsets and coordinates.",
+                },
+                {
+                    q: "Scenario: You have a long list of items. A click listener is attached to each item. When the list grows to 10,000 items, the page slows down. What is the best optimization?",
+                    opts: [
+                        "Remove listeners from items and use event delegation on the parent container",
+                        "Throttle the click listeners",
+                        "Convert the click listeners to touchstart listeners",
+                        "Use documentFragment for each item listener",
+                    ],
+                    correct: 0,
+                    exp: "Using a single listener on the parent container (event delegation) reduces memory usage and instantiation overhead. The event bubbles up, and `event.target` identifies the clicked item.",
+                },
+                {
+                    q: "Scenario: You add `overflow: hidden` to a block container. What is a secondary side effect of this properties change regarding floating children?",
+                    opts: [
+                        "It clears floats by establishing a new Block Formatting Context (BFC)",
+                        "It hides all floating children completely",
+                        "It positions floating children absolutely",
+                        "It removes the border of the container",
+                    ],
+                    correct: 0,
+                    exp: "Setting `overflow: hidden` (or `auto`) creates a Block Formatting Context (BFC). A BFC contains floating children, preventing the container from collapsing to zero height.",
+                },
+                {
+                    q: "Scenario: You write `const obj = { a: 1 }; const copy = Object.assign({}, obj); copy.a = 2;`. What is the value of `obj.a`?",
+                    opts: ["1", "2", "undefined", "null"],
+                    correct: 0,
+                    exp: "`Object.assign` performs a shallow copy of properties. Since `obj.a` is a primitive number, it is copied by value. Mutating `copy.a` does not affect `obj.a`.",
+                },
+                {
+                    q: "Scenario: You write `const obj = { x: { y: 1 } }; const copy = { ...obj }; copy.x.y = 2;`. What is the value of `obj.x.y`?",
+                    opts: ["2", "1", "undefined", "null"],
+                    correct: 0,
+                    exp: "Object spread `{ ...obj }` only copies properties shallowly. The property `x` is an object reference, so both `obj` and `copy` point to the same nested object. Mutating `copy.x.y` modifies `obj.x.y`.",
+                },
+                {
+                    q: "Scenario: A CSS selector is `div.sidebar ul li:first-child`. What is its specificity score?",
+                    opts: ["0, 0, 2, 3 (2 classes/pseudo-classes, 3 tags)", "0, 0, 1, 3 (1 class, 3 tags)", "0, 0, 0, 4 (4 tags)", "0, 1, 0, 3 (1 ID, 3 tags)"],
+                    correct: 0,
+                    exp: "Specificity components: `.sidebar` (class, 1) and `:first-child` (pseudo-class, 1) = 2. Tags are `div`, `ul`, `li` = 3. Specificity is `0, 0, 2, 3`.",
+                },
+                {
+                    q: "Scenario: You have `element.style.color = 'blue'` set in JS. An external CSS file has `div { color: red !important; }`. What color will the element be?",
+                    opts: ["red", "blue", "black", "violet"],
+                    correct: 0,
+                    exp: "CSS rules declared with `!important` in stylesheets override inline style modifications (`element.style`), unless the inline style also includes `!important` explicitly inside the string.",
+                },
+                {
+                    q: "Scenario: A DevTools network tab shows a request status of '304 Not Modified'. What does this indicate?",
+                    opts: [
+                        "The resource is retrieved from the browser cache because it hasn't changed",
+                        "The server failed to process the request",
+                        "The page has been permanently redirected",
+                        "The client sent invalid authentication headers",
+                    ],
+                    correct: 0,
+                    exp: "A HTTP `304` response tells the browser that the cached resource version matches the server's version (verified via ETag or Last-Modified), so the browser loads it from cache.",
+                },
+                {
+                    q: "Scenario: You run `setTimeout(() => console.log('A'), 0); Promise.resolve().then(() => console.log('B')); console.log('C');`. What is the logged order?",
+                    opts: ["C, B, A", "C, A, B", "A, B, C", "B, C, A"],
+                    correct: 0,
+                    exp: "Synchronous code `console.log('C')` executes first. The microtask queue (Promise) is flushed before the next macrotask (setTimeout), logging `'B'` then `'A'`.",
+                },
+                {
+                    q: "Scenario: In DevTools Elements panel, you see a DOM node highlighted in purple with the word 'layout' or 'grid'. What does this mean?",
+                    opts: [
+                        "DevTools is overlaying an interactive grid helper on the page to visualize grid tracks",
+                        "The element has a layout engine error",
+                        "The element is compiled via WebAssembly",
+                        "The CSS is invalid",
+                    ],
+                    correct: 0,
+                    exp: "Clicking the 'grid' or 'flex' badge in DevTools Elements panel overlays interactive guides showing alignment lines, gaps, and areas directly in the viewport.",
+                },
+                {
+                    q: "Scenario: A variable is declared as `const list = [1, 2, 3]`. You execute `list.push(4)`. What happens?",
+                    opts: [
+                        "The array becomes [1, 2, 3, 4] successfully",
+                        "It throws a TypeError: Assignment to constant variable",
+                        "The push operation is ignored",
+                        "The variable is garbage collected",
+                    ],
+                    correct: 0,
+                    exp: "`const` prevents reassignment of the variable binding (`list = ...`). It does not make the underlying array immutable. Mutating the array via `.push()` is valid.",
+                },
+                {
+                    q: 'Scenario: You run `JSON.parse(\'{"name": "Dev", "age": 28}\')` inside a try/catch block. If the JSON format is invalid, what exception is caught?',
+                    opts: ["SyntaxError", "TypeError", "ReferenceError", "JSONError"],
+                    correct: 0,
+                    exp: "`JSON.parse()` throws a `SyntaxError` when it encounters malformed JSON string inputs.",
+                },
+                {
+                    q: "Scenario: You use a debounce function of 200ms on a window resize event. If a user resizes the window continuously for 1 second, how many times is your callback called?",
+                    opts: ["Once, 200ms after the resizing stops", "5 times (once every 200ms)", "0 times", "Once, at the exact start of the resizing"],
+                    correct: 0,
+                    exp: "Debounce delays execution until a certain quiet period has passed since the last call. Since the user resized continuously, only one execution triggers after they stop.",
+                },
+                {
+                    q: "Scenario: You set `box-shadow: 0 0 10px rgba(0,0,0,0.5)`. The layout is sluggish during scroll. What property can you add to prompt the browser to composite the element onto its own layer?",
+                    opts: ["will-change: transform", "contain: layout", "transform-style: preserve-3d", "backface-visibility: hidden"],
+                    correct: 0,
+                    exp: "`will-change: transform` (or a 3D transform like `translateZ(0)`) hints to the browser to isolate the element onto a separate GPU compositing layer, reducing repaint cycles on scroll.",
+                },
+                {
+                    q: "Scenario: You write `console.log(typeof NaN)`. What does it output?",
+                    opts: ['"number"', '"NaN"', '"undefined"', '"object"'],
+                    correct: 0,
+                    exp: "`NaN` stands for 'Not a Number', but its technical type in the JavaScript spec is a number. Thus, `typeof NaN` returns `\"number\"`.",
+                },
+                {
+                    q: "Scenario: You have a button with `id=\"btn\"`. You execute `btn.onclick = () => console.log('A'); btn.addEventListener('click', () => console.log('B'));`. What logs on click?",
+                    opts: ["A and B (both execute)", "A only", "B only", "Throws a duplicate listener error"],
+                    correct: 0,
+                    exp: "`onclick` property listener and `addEventListener` click listeners are independent registration systems. Both execute when the click event triggers.",
+                },
+                {
+                    q: "Scenario: You attach a MutationObserver to `document.getElementById('parent')` with `{ attributes: true }`. If you append a child `<div>` to parent, does the observer trigger?",
+                    opts: [
+                        "No, because childList: true was not specified",
+                        "Yes, because attributes contains child elements",
+                        "Yes, if the child has attributes",
+                        "Only if parent size changes",
+                    ],
+                    correct: 0,
+                    exp: "To monitor added or removed child elements, you must configure the observer with `{ childList: true }`. `{ attributes: true }` only monitors attribute modifications on the parent itself.",
+                },
+                {
+                    q: "Scenario: You observe a target with `{ childList: true, subtree: true }`. If you change the text content of a grandchild element, does the observer trigger?",
+                    opts: [
+                        "No, text changes are characterData mutations, not childList mutations",
+                        "Yes, because subtree is true",
+                        "Yes, if characterData: true is also set",
+                        "No, subtree only applies to attributes",
+                    ],
+                    correct: 0,
+                    exp: "Changing the text content of an existing node triggers a `characterData` mutation, not a `childList` mutation. To watch text modifications, `{ characterData: true }` must be enabled.",
+                },
+                {
+                    q: "Scenario: You set a cookie with `Secure` and `HttpOnly` flags. Can you read this cookie via `document.cookie` in your front-end JS?",
+                    opts: [
+                        "No, HttpOnly cookies are inaccessible to document.cookie",
+                        "Yes, if the page uses HTTPS",
+                        "Yes, but you can only read its name, not value",
+                        "Yes, in all modern browsers",
+                    ],
+                    correct: 0,
+                    exp: "The `HttpOnly` flag prevents client-side scripts from reading or writing the cookie, helping mitigate Cross-Site Scripting (XSS) attacks.",
+                },
+                {
+                    q: "Scenario: You make a fetch request. The server returns a status code of 404. What is the state of the Promise returned by fetch?",
+                    opts: ["Resolved (fulfilled)", "Rejected", "Pending indefinitely", "Aborted"],
+                    correct: 0,
+                    exp: "The Fetch API promise resolves successfully as long as an HTTP response is returned, even if the status is an error code like 404 or 500. It only rejects on network failures.",
+                },
+                {
+                    q: "Scenario: You have `const set = new Set([1, 2, 3])`. You run `set.add(2)`. What is the value of `set.size`?",
+                    opts: ["3", "4", "2", "undefined"],
+                    correct: 0,
+                    exp: "Sets only store unique values. Since `2` already exists in the Set, calling `set.add(2)` has no effect, and the size remains `3`.",
+                },
+                {
+                    q: "Scenario: You use a CSS custom property `--main-bg: red;` in `:root`. How can you dynamically change this to 'blue' for the entire page using JavaScript?",
+                    opts: [
+                        "document.documentElement.style.setProperty('--main-bg', 'blue')",
+                        "document.body.style.setProperty('--main-bg', 'blue')",
+                        "window.cssVariables['--main-bg'] = 'blue'",
+                        "document.styleSheets[0].setProperty('--main-bg', 'blue')",
+                    ],
+                    correct: 0,
+                    exp: "Since `:root` corresponds to the HTML element (`document.documentElement`), calling `.style.setProperty('--variable-name', 'value')` on it updates the global CSS variable.",
+                },
+                {
+                    q: "Scenario: You write `const a = { x: 1 }; const b = { x: 1 }; console.log(a === b);`. What is logged?",
+                    opts: ["false", "true", "undefined", "TypeError"],
+                    correct: 0,
+                    exp: "JavaScript compares object references, not content. Since `a` and `b` are two separate objects in memory, `a === b` is `false`.",
+                },
+                {
+                    q: "Scenario: You execute `const arr = [1, 2, 3]; delete arr[1];`. What is the value of `arr` and `arr.length`?",
+                    opts: ["[1, empty, 3] and length is 3", "[1, 3] and length is 2", "[1, undefined, 3] and length is 2", "TypeError is thrown"],
+                    correct: 0,
+                    exp: "The `delete` operator deletes the value at the specified index, leaving an empty slot (sparse array). It does not change the array length or shift indices. The length remains `3`.",
+                },
+            ];
+
+            let currentQIdx = 0,
+                selectedAnswers = {},
+                quizQuestions = [],
+                QUIZ_SIZE = 25;
+
+            function selectSize(n) {
+                QUIZ_SIZE = n;
+                document.querySelectorAll(".size-btn").forEach((btn) => btn.classList.remove("active"));
+                event.target.classList.add("active");
+            }
+
+            function shuffle(a) {
+                for (let i = a.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [a[i], a[j]] = [a[j], a[i]];
+                }
+                return a;
+            }
+
+            function startQuiz() {
+                quizQuestions = shuffle([...QUESTION_POOL]).slice(0, QUIZ_SIZE);
+                currentQIdx = 0;
+                selectedAnswers = {};
+                document.getElementById("welcomeScreen").classList.add("hidden");
+                document.getElementById("quizScreen").classList.remove("hidden");
+                showQuestion();
+            }
+
+            function showQuestion() {
+                const q = quizQuestions[currentQIdx];
+                document.getElementById("qCounter").textContent = `Question ${currentQIdx + 1} of ${QUIZ_SIZE}`;
+                const pct = ((currentQIdx + 1) / QUIZ_SIZE) * 100;
+                document.getElementById("progressFill").style.width = pct + "%";
+                document.getElementById("questionText").textContent = q.q;
+
+                const container = document.getElementById("optionsContainer");
+                container.innerHTML = "";
+                const answered = selectedAnswers[currentQIdx] !== undefined;
+
+                q.opts.forEach((opt, i) => {
+                    const div = document.createElement("div");
+                    div.className = "option";
+                    if (answered) {
+                        div.classList.add("locked");
+                        if (i === q.correct) div.classList.add("correct");
+                        else if (i === selectedAnswers[currentQIdx]) div.classList.add("incorrect");
+                    } else if (selectedAnswers[currentQIdx] === i) {
+                        div.classList.add("selected");
+                    }
+                    div.innerHTML = `<input type="radio" name="answer" id="opt${i}" value="${i}" ${selectedAnswers[currentQIdx] === i ? "checked" : ""} ${answered ? "disabled" : ""}><label for="opt${i}">${opt}</label>`;
+                    if (!answered) {
+                        div.onclick = () => {
+                            selectedAnswers[currentQIdx] = i;
+                            showQuestion();
+                        };
+                    }
+                    container.appendChild(div);
+                });
+
+                // Show explanation if answered
+                const expBox = document.getElementById("explanationBox");
+                const expText = document.getElementById("explanationText");
+                if (answered && q.exp) {
+                    expText.textContent = q.exp;
+                    expBox.classList.add("visible");
+                } else {
+                    expBox.classList.remove("visible");
+                }
+
+                document.getElementById("prevBtn").disabled = currentQIdx === 0;
+                document.getElementById("prevBtn").style.opacity = currentQIdx === 0 ? "0.5" : "1";
+                document.getElementById("nextBtn").textContent = currentQIdx === QUIZ_SIZE - 1 ? "Submit" : "Next";
+            }
+
+            function previousQuestion() {
+                if (currentQIdx > 0) {
+                    currentQIdx--;
+                    showQuestion();
+                }
+            }
+
+            function nextQuestion() {
+                if (currentQIdx < QUIZ_SIZE - 1) {
+                    currentQIdx++;
+                    showQuestion();
+                } else {
+                    submitQuiz();
+                }
+            }
+
+            function submitQuiz() {
+                let score = 0;
+                for (let i = 0; i < quizQuestions.length; i++) {
+                    if (selectedAnswers[i] === quizQuestions[i].correct) score++;
+                }
+                document.getElementById("quizScreen").classList.add("hidden");
+                document.getElementById("resultsScreen").classList.remove("hidden");
+                document.getElementById("scoreValue").textContent = score + "/" + QUIZ_SIZE;
+                const pct = Math.round((score / QUIZ_SIZE) * 100);
+                document.getElementById("percentageValue").textContent = pct + "%";
+
+                const resultsList = document.getElementById("resultsList");
+                resultsList.innerHTML = "";
+                quizQuestions.forEach((q, i) => {
+                    const isCorrect = selectedAnswers[i] === q.correct;
+                    const div = document.createElement("div");
+                    div.className = "result-item " + (isCorrect ? "correct" : "incorrect");
+                    const userAns = selectedAnswers[i] !== undefined ? q.opts[selectedAnswers[i]] : "Not answered";
+                    const correctAns = q.opts[q.correct];
+                    div.innerHTML = `
+      <div class="result-q">${i + 1}. ${q.q}</div>
+      <div class="result-a"><strong>Your answer:</strong> ${userAns}</div>
+      ${!isCorrect ? `<div class="result-a"><strong>Correct answer:</strong> ${correctAns}</div>` : ""}
+      ${q.exp ? `<div class="result-exp"><strong>💡 Explanation</strong>${q.exp}</div>` : ""}
+    `;
+                    resultsList.appendChild(div);
+                });
+            }
+        </script>
+    </body>
+</html>
